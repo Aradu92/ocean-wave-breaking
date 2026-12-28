@@ -397,7 +397,9 @@
       xCenter: initialX, // Seaward-to-shoreward position of wave front centerline
       seed: nextBarrelId * 2.13,
       active: true,
-      injectedBore: new Float32Array(BARREL_NY) // Tracks bore injection into 2D PDE per y-slice
+      injectedBore: new Float32Array(BARREL_NY), // Tracks bore injection into 2D PDE per y-slice
+      pilingDamage: new Float32Array(BARREL_NY), // Persistent crest notch/shatter wake after hitting a Scripps Pier piling!
+      pilingEdgeSurge: new Float32Array(BARREL_NY) // Bow-wave shoulder pile-up wrapping around piling sides!
     };
   }
 
@@ -665,7 +667,7 @@
   // =========================================================================
   // 6. UPDATE 3D PARAMETRIC BARREL WAVES, SPLASH CURTAINS & PIER SPLASH CROWNS
   // =========================================================================
-  // Helper: sample base ocean surface height eta_pde(x, y) safely
+  // Helper: sample base ocean surface height eta_pde(x, y) & cross-shore velocity u_pde(x, y) safely
   function samplePdeEta(x, y) {
     const fi = Math.max(0, Math.min(NX - 1.001, (x - X_MIN) / DX));
     const fj = Math.max(0, Math.min(NY - 1.001, (y - Y_MIN) / DY));
@@ -677,6 +679,16 @@
     const e01 = zb[b00 + NX] + h[b00 + NX];
     const e11 = zb[b00 + NX + 1] + h[b00 + NX + 1];
     return (e00 * (1 - fx) + e10 * fx) * (1 - fy) + (e01 * (1 - fx) + e11 * fx) * fy;
+  }
+
+  function samplePdeU(x, y) {
+    const fi = Math.max(0, Math.min(NX - 1.001, (x - X_MIN) / DX));
+    const fj = Math.max(0, Math.min(NY - 1.001, (y - Y_MIN) / DY));
+    const i0 = fi | 0, j0 = fj | 0;
+    const fx = fi - i0, fy = fj - j0;
+    const b00 = j0 * NX + i0;
+    return (uVel[b00] * (1 - fx) + uVel[b00 + 1] * fx) * (1 - fy)
+         + (uVel[b00 + NX] * (1 - fx) + uVel[b00 + NX + 1] * fx) * fy;
   }
 
   // Store centerline barrel profile for the 2D oscilloscope!
@@ -697,12 +709,11 @@
 
     let maxBH = 0.0;
 
-    // Advance wave centers & recycle smoothly once collapsed near shoreline
+    // Advance wave centers & recycle smoothly once fully handed off to shoreline swash
     for (let w = 0; w < MAX_BARRELS; w++) {
       const bw = barrelWaves[w];
       bw.xCenter -= waveSpeed * dt;
-      if (bw.xCenter < 3.5) {
-        // Respawn cleanly offshore beyond the outer bar, spaced behind the farthest wave
+      if (bw.xCenter < 1.2) {
         let maxX = 48.0;
         for (let k = 0; k < MAX_BARRELS; k++) {
           if (k !== w && barrelWaves[k].xCenter > maxX) maxX = barrelWaves[k].xCenter;
@@ -710,6 +721,19 @@
         bw.xCenter = Math.max(50.0, maxX + waveSpacing);
         bw.seed = (nextBarrelId++) * 2.13;
         bw.injectedBore.fill(0.0);
+        bw.pilingDamage.fill(0.0);
+        bw.pilingEdgeSurge.fill(0.0);
+      } else {
+        // Slowly heal/diffuse piling wake scar as wave moves past the concrete columns
+        for (let j = 0; j < BARREL_NY; j++) {
+          bw.pilingDamage[j] = Math.max(0.0, bw.pilingDamage[j] - dt * 0.42);
+          bw.pilingEdgeSurge[j] = Math.max(0.0, bw.pilingEdgeSurge[j] - dt * 0.65);
+        }
+        // Subtle alongshore lateral diffusion of the wake notch so it widens naturally behind each piling
+        for (let j = 1; j < BARREL_NY - 1; j++) {
+          const avg = 0.22 * (bw.pilingDamage[j - 1] + bw.pilingDamage[j + 1]);
+          if (avg > bw.pilingDamage[j]) bw.pilingDamage[j] += (avg - bw.pilingDamage[j]) * Math.min(1.0, dt * 3.5);
+        }
       }
     }
 
@@ -734,40 +758,86 @@
         const yEdgeFade = Math.min(1.0, Math.min(vFrac / 0.08, (1.0 - vFrac) / 0.08));
 
         const interf = evalInterferenceAt(bw.xCenter, y, simTime, bw.seed);
-        const xLocal = bw.xCenter + interf.xBend;
+        let xLocal = bw.xCenter + interf.xBend;
 
-        // Cross-shore lifecycle of a breaking barrel over the Scripps outer sandbar:
-        // Enters offshore (x=48m -> 34m): grows smoothly as shoaling swell
-        // Outer bar breaking zone (x=33m -> 15m): JACKS UP, CURLS PAST 90 DEG, LIP FALLS ALL THE WAY INTO WATER!
-        // Inside surf zone (x=15m -> 6m): collapses into churning whitewater bore & injects into 2D swash PDE!
-        const entryFade = Math.max(0.0, Math.min(1.0, (50.0 - xLocal) / 14.0));
-        const exitFade = Math.max(0.0, Math.min(1.0, (xLocal - 4.5) / 7.5));
+        // --- 1. Physical Backwash-Wave Coupling (Opposing Retreating Water Steepens & Jacks Up Incoming Wave!) ---
+        // Sample seaward retreating backwash velocity (u > 0) directly ahead of the wave toe
+        const uBackAhead = Math.max(0.0, samplePdeU(xLocal - 3.2, y));
+        const uBackUnder = Math.max(0.0, samplePdeU(xLocal - 1.2, y));
+        const backwashOpp = Math.min(2.6, Math.max(uBackAhead, uBackUnder));
+        // Opposing backwash slows the wave base slightly and jacks up its height & steepness!
+        xLocal += backwashOpp * 0.35;
+
+        // --- 2. Physical Scripps Pier Piling Cleaving & Wake Deformation! ---
+        // Check if this slice of the wave crest is colliding with ANY Scripps Pier concrete piling!
+        let directPilingHit = 0.0;
+        if (Math.abs(y - PIER_Y) < 5.5) {
+          for (let pk = 0; pk < pilings.length; pk++) {
+            const pObj = pilings[pk];
+            const dxp = xLocal - pObj.x;
+            const dyp = Math.abs(y - pObj.y);
+            // Active collision zone as the crest/lip passes the concrete cylinder!
+            if (Math.abs(dxp) < 2.2) {
+              const xHit = Math.exp(-(dxp * dxp) / 2.2);
+              if (dyp < 1.35) {
+                // Direct piling impact -> cleaves a sharp V-notch right through the crest & shatters the lip!
+                const notch = (1.0 - dyp / 1.35) * xHit;
+                if (notch > bw.pilingDamage[j]) bw.pilingDamage[j] = Math.min(1.0, notch * 1.15);
+                if (notch > directPilingHit) directPilingHit = notch;
+                // Trigger the piling's 3D liquid splash crown right as the wave crest slams it!
+                if (notch > 0.35 && interf.height > 0.55) {
+                  const boost = Math.min(1.55, 0.72 + interf.height * 0.45);
+                  if (boost > pObj.splash) {
+                    pObj.splash = boost;
+                    pObj.splashVel = Math.max(pObj.splashVel, 3.2 + interf.height * 1.6);
+                    pObj.baseZ = Math.max(-0.1, samplePdeEta(pObj.x, pObj.y));
+                  }
+                }
+              } else if (dyp < 2.85) {
+                // Bow-wave shoulder pile-up wrapping around the left & right edges of the concrete cylinder!
+                const shoulder = Math.sin(((dyp - 1.35) / 1.50) * Math.PI) * xHit;
+                if (shoulder > bw.pilingEdgeSurge[j]) bw.pilingEdgeSurge[j] = Math.min(1.0, shoulder);
+              }
+            }
+          }
+        }
+
+        const pilNotch = bw.pilingDamage[j];      // [0..1] cleaved crest notch & broken wake behind piling!
+        const pilShoulder = bw.pilingEdgeSurge[j]; // [0..1] bow-wave pile-up wrapping piling sides!
+
+        // Cross-shore lifecycle: carries FULL energy all the way down to x = 2.0m (no dead gap before shore!)
+        const entryFade = Math.max(0.0, Math.min(1.0, (50.0 - xLocal) / 13.0));
+        const exitFade = Math.max(0.0, Math.min(1.0, (xLocal - 1.5) / 4.2));
         const lifeMask = entryFade * exitFade * yEdgeFade;
 
-        // Constructive interference peaks break EARLIER (further offshore by up to +8m!) and MUCH BIGGER!
-        // Destructive interference nodes have low height -> DO NOT barrel offshore!
-        const breakStartX = 27.5 + interf.constructive * 7.5 + (interf.height - 1.4) * 3.5;
-        const breakProgress = Math.max(0.0, Math.min(1.35, (breakStartX - xLocal) / 14.5));
+        // Constructive interference peaks + opposing backwash + piling shoulders break EARLIER & BIGGER!
+        const breakStartX = 27.5 + interf.constructive * 7.5 + (interf.height - 1.4) * 3.5 + backwashOpp * 2.4;
+        const breakProgress = Math.max(0.0, Math.min(1.38, (breakStartX - xLocal) / 14.2));
 
-        // Destructive node suppression: if local superposed height < 0.72m, it won't throw a hollow barrel!
-        const ampBreakMask = Math.max(0.0, Math.min(1.0, (interf.height - 0.58) / 0.65));
+        const ampBreakMask = Math.max(0.0, Math.min(1.0, (interf.height + backwashOpp * 0.25 - 0.55) / 0.62));
 
-        // Barrel height scales cleanly with superposed interference amplitude
-        const H = Math.max(0.0, interf.height * 1.12 * lifeMask);
+        // Crest height: amplified by opposing backwash & piling shoulders, CLEAVED DOWNWARD by direct piling notch!
+        const backwashAmp = 1.0 + 0.24 * backwashOpp;
+        const pilingHeightMod = (1.0 - 0.62 * pilNotch) * (1.0 + 0.26 * pilShoulder);
+        const H = Math.min(2.95, Math.max(0.0, interf.height * 1.12 * backwashAmp * pilingHeightMod * lifeMask));
         if (H > maxBH && breakProgress > 0.15 && breakProgress < 0.95) maxBH = H;
 
-        // Phase curves for TRUE HOLLOW BARREL:
-        // 1. curl ramps quickly from 0 -> 1 as wave jacks up on outer bar
-        const curl = Math.max(0.0, Math.min(1.0, (breakProgress - 0.04) / 0.36)) * ampBreakMask * barrelFactor;
-        // 2. fall ramps from 0 -> 1.05 right after curl opens so the overhanging lip FALLS ALL THE WAY DOWN into the trough!
-        const fall = Math.max(0.0, Math.min(1.06, Math.pow(Math.max(0.0, (breakProgress - 0.16) / 0.44), 1.35))) * ampBreakMask * barrelFactor;
-        // 3. rollCollapse kicks in after lip impacts water (breakProgress > 0.72)
-        const rollCollapse = Math.max(0.0, Math.min(1.0, (breakProgress - 0.72) / 0.48)) * ampBreakMask;
+        // Phase curves:
+        // - Piling notch SHATTERS the hollow curl at that slice (reduces smooth arch, forces premature collapse & foam!)
+        // - Opposing backwash STEEPENS the curl & accelerates plunging lip pitch!
+        const curlBase = Math.max(0.0, Math.min(1.0, (breakProgress - 0.04) / 0.36)) * ampBreakMask * barrelFactor;
+        const curl = Math.max(0.0, Math.min(1.12, (curlBase + 0.22 * backwashOpp * ampBreakMask) * (1.0 - 0.82 * pilNotch)));
+        const fallBase = Math.max(0.0, Math.min(1.06, Math.pow(Math.max(0.0, (breakProgress - 0.16) / 0.44), 1.35))) * ampBreakMask * barrelFactor;
+        const fall = Math.max(0.0, Math.min(1.12, fallBase + 0.24 * backwashOpp * ampBreakMask + 0.55 * pilNotch));
+        const rollCollapse = Math.max(0.0, Math.min(1.0, (breakProgress - 0.72) / 0.48 + 0.75 * pilNotch)) * ampBreakMask;
+
+        // Slight rearward drag of the notched crest right where it wraps around the concrete pillar!
+        xLocal += pilNotch * 0.85;
 
         tmpCurl[j] = curl;
         tmpFall[j] = fall;
         tmpH[j] = H;
-        tmpLipFoam[j] = Math.max(0.0, Math.min(1.0, (fall - 0.35) * 1.6 + rollCollapse * 0.9));
+        tmpLipFoam[j] = Math.max(0.0, Math.min(1.0, (fall - 0.35) * 1.6 + rollCollapse * 0.9 + pilNotch * 0.95 + backwashOpp * 0.28));
 
         buildBarrelControlPoints(Math.max(0.02, H), curl, fall, rollCollapse);
 
@@ -822,13 +892,26 @@
           foamThick[cIdx - 1] = Math.min(1.3, foamThick[cIdx - 1] + dt * 2.6 * impStrength);
           rippleAg[cIdx] = Math.min(1.4, rippleAg[cIdx] + dt * 4.5 * impStrength);
 
-          // Inject real onshore bore momentum & water pulse into 2D Shallow-Water PDE so the broken wave rushes ashore!
-          if (bw.injectedBore[j] < 1.0 && xLocal < 24.0) {
-            const inj = Math.min(1.0 - bw.injectedBore[j], dt * 1.8);
+          // Inject STRONG energetic onshore bore momentum & water volume into 2D Shallow-Water PDE
+          // so the broken wave surges ALL THE WAY to the beach, rushes far up the sand, and drives strong backwash!
+          if (bw.injectedBore[j] < 1.0 && xLocal < 22.0) {
+            const inj = Math.min(1.0 - bw.injectedBore[j], dt * 2.2);
             bw.injectedBore[j] += inj;
-            const boreDepthAdd = 0.24 * H * inj;
+            const boreDepthAdd = 0.42 * H * inj;
             h[cIdx] += boreDepthAdd;
-            qx[cIdx] -= (1.8 + 1.15 * H) * Math.max(0.25, h[cIdx]) * inj;
+            qx[cIdx] -= (2.8 + 1.65 * H) * Math.max(0.32, h[cIdx]) * inj;
+            // Spread smoothly across adjacent cell for a thick cohesive shore-rushing bore
+            h[cIdx - 1] += boreDepthAdd * 0.55;
+            qx[cIdx - 1] -= (2.4 + 1.4 * H) * Math.max(0.28, h[cIdx - 1]) * inj * 0.65;
+          }
+
+          // Backwash-wave collision splash burst when retreating water slams head-on into the incoming wave!
+          if (allowSpray && backwashOpp > 0.65 && Math.random() < 0.35 * (dt / 0.016)) {
+            spawnStreak(
+              tipX - 0.5, y + (Math.random() - 0.5) * 0.7, baseZ + 0.18,
+              -1.2 + (Math.random() - 0.5) * 2.0, (Math.random() - 0.5) * 1.8,
+              2.8 + backwashOpp * 1.8, 0.07 + Math.random() * 0.08, 0.55 + Math.random() * 0.45, 0.0
+            );
           }
 
           // Check if the breaking barrel is hitting a Scripps Pier piling -> MASSIVE 3D PIER SPLASH CROWN!
@@ -1084,7 +1167,7 @@
       }
     }
 
-    const Cf = 0.0105;
+    const Cf = 0.0056; // Low sandy swash friction so crashing bores surge energetically up the beach & pour back down as strong backwash!
     let peakPierImp = 0.0;
 
     for (let j = 1; j < NY - 1; j++) {
@@ -1098,7 +1181,7 @@
         const fyB = fRowYB + i, fyT = fRowYT + i;
 
         let hn = h[idx] - dt * ((fxH[fxR] - fxH[fxL]) * invDx + (fyH[fyT] - fyH[fyB]) * invDy);
-        if (zb[idx] > 0.05 && hn > 0.0) hn -= dt * 0.0038 * Math.min(1.0, zb[idx] * 2.5);
+        if (zb[idx] > 0.08 && hn > 0.0) hn -= dt * 0.0014 * Math.min(1.0, zb[idx] * 2.0);
         if (hn < 0.0005) { hNext[idx] = 0.0; qxNext[idx] = 0.0; qyNext[idx] = 0.0; continue; }
 
         const sx = (fxSL[fxR] - fxSR[fxL]) * invDx;
@@ -1185,9 +1268,23 @@
 
         let breakGen = 0.0;
         if (hi > 0.02) {
-          if (slopeX > 0.12 && ui < -0.35) breakGen += Math.min(1.9, (slopeX - 0.12) * 4.0 * Math.min(1.6, -ui * 0.45));
-          if (conv > 0.50) breakGen += Math.min(2.2, (conv - 0.50) * 1.55);
-          if (hi < 0.08 && ui < -0.50) breakGen += 0.65 * Math.min(1.0, -ui * 0.4);
+          if (slopeX > 0.11 && ui < -0.35) breakGen += Math.min(2.0, (slopeX - 0.11) * 4.2 * Math.min(1.7, -ui * 0.48));
+          if (conv > 0.45) breakGen += Math.min(2.4, (conv - 0.45) * 1.75);
+          if (hi < 0.09 && ui < -0.45) breakGen += 0.78 * Math.min(1.0, -ui * 0.45);
+          // Hydraulic jump / Backwash Collision Step: fast seaward backwash (u_left > 0.25) colliding head-on with incoming bore (u_right < -0.25)!
+          if (uVel[idx - 1] > 0.25 && uVel[idx + 1] < -0.25) {
+            const clash = Math.min(3.0, uVel[idx - 1] - uVel[idx + 1]);
+            breakGen += clash * 1.45;
+            if (allowSpray && clash > 1.25 && Math.random() < 0.08 * clash * (dt / 0.016)) {
+              const xCell = X_MIN + i * DX;
+              const yCell = Y_MIN + j * DY;
+              spawnStreak(
+                xCell, yCell, zb[idx] + hi + 0.08,
+                (Math.random() - 0.5) * 1.8, (Math.random() - 0.5) * 1.6,
+                1.8 + clash * 1.15, 0.06 + Math.random() * 0.07, 0.45 + Math.random() * 0.4, 0.0
+              );
+            }
+          }
         }
 
         const thickDecay = ft * dt * (hi < 0.02 ? 0.88 : 0.42);

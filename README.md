@@ -28,6 +28,7 @@ A real-time, physically driven WebGL2 simulation modeled after **La Jolla Shores
 
 ## Controls
 - **Typical Day / Barrel Day / Live Now:** *Typical Day* is the natural beach described above. *Barrel Day* swaps in a steeper seabed with an outer sandbar and more swell for hollow, plunging waves; that bar is artistic, not surveyed. *Live Now* is the default. It follows current conditions until you change a setting: it checks again every 5 minutes, every 2 when a new buoy reading is due, and as soon as you return to the tab. The buoy reports every half hour and its readings appear roughly half an hour later.
+- **Scene Only:** Hides every panel, goes full screen where the browser allows it, and keeps the display awake. You can still move the camera. Move the mouse or tap to bring up *Show Controls*, or press **Esc**; **H** switches either way.
 - **Desktop:** Drag to orbit, scroll to zoom, right-drag to pan.
 - **Mobile:** 1-finger drag to orbit, 2-finger pinch to zoom, tap **Physics** to tune cross-swell interference ($H_1$, $H_2$, $\Delta\theta$), period, direction, sets, tide, slope, wind, sun angle, marine layer and red tide.
 

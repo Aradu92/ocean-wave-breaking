@@ -31,6 +31,13 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
     }
+    /* Scene Only: every panel fades away; one button comes back while the pointer moves or after a tap */
+    .ui { transition: opacity 0.5s, visibility 0.5s; }
+    body.scene .ui { opacity: 0; visibility: hidden; }
+    #btnShowControls { opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+    body.scene.awake #btnShowControls, body.scene #btnShowControls:focus-visible { opacity: 1; pointer-events: auto; }
+    body:not(.scene) #btnShowControls { visibility: hidden; }
+    body.scene:not(.awake) #glCanvas { cursor: none; }
     input[type="range"] {
       height: 4px;
       border-radius: 999px;
@@ -62,7 +69,7 @@
   <canvas id="glCanvas"></canvas>
 
   <!-- Top-Left Compact Header & Camera Presets -->
-  <div class="fixed top-3 left-3 right-3 sm:right-auto z-20 flex flex-col gap-2 pointer-events-none">
+  <div class="ui fixed top-3 left-3 right-3 sm:right-auto z-20 flex flex-col gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3.5 py-2.5 shadow-lg pointer-events-auto flex items-center justify-between gap-3 max-w-full">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
@@ -79,6 +86,10 @@
         </button>
         <button id="btnPlayPause" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
           Pause
+        </button>
+        <button id="btnScene" aria-label="Scene only: hide all controls" title="Hide everything but the scene (H)" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+          <span class="hidden sm:inline">Scene Only</span>
         </button>
         <button id="btnToggleControls" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
           Physics
@@ -123,8 +134,11 @@
     </div>
   </div>
 
+  <!-- The way back from Scene Only -->
+  <button id="btnShowControls" class="fixed top-3 right-3 z-30 glass-panel px-3 py-2 rounded-lg text-xs font-medium cursor-pointer">Show Controls</button>
+
   <!-- Top-Right Collapsible Physics Control Drawer -->
-  <aside id="controlPanel" class="fixed top-40 sm:top-3 right-3 z-20 w-[calc(100vw-24px)] sm:w-80 max-h-[calc(100vh-180px)] sm:max-h-[calc(100vh-24px)] overflow-y-auto glass-panel rounded-xl p-3.5 shadow-xl space-y-3 hidden sm:block">
+  <aside id="controlPanel" class="ui fixed top-40 sm:top-3 right-3 z-20 w-[calc(100vw-24px)] sm:w-80 max-h-[calc(100vh-180px)] sm:max-h-[calc(100vh-24px)] overflow-y-auto glass-panel rounded-xl p-3.5 shadow-xl space-y-3 hidden sm:block">
     <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
       <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Swell Interference &amp; Barrel</span>
       <button id="btnResetParams" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Reset</button>
@@ -292,7 +306,7 @@
   </aside>
 
   <!-- Bottom-Left Orbit Hint & FPS -->
-  <div class="fixed bottom-3 left-3 z-20 glass-panel rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] pointer-events-none flex items-center gap-3">
+  <div class="ui fixed bottom-3 left-3 z-20 glass-panel rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] pointer-events-none flex items-center gap-3">
     <span class="hidden sm:inline">Drag to orbit &middot; Pinch/Scroll to zoom &middot; Right-drag to pan</span>
     <span class="sm:hidden">Drag &middot; Pinch</span>
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="pointer-events-auto hover:underline whitespace-nowrap">&copy; OpenStreetMap contributors</a>
@@ -3831,6 +3845,55 @@
   });
   // Sound starts only when asked for; browsers require the tap anyway
   let audio = null, surf = null, soundOn = false;
+  // Scene Only: hides the interface, fills the screen where the browser allows it, and keeps the display from sleeping
+  let sceneOnly = false, sceneIdle = 0, wakeLock = null, tapWoke = false;
+  const btnScene = document.getElementById('btnScene'), btnShow = document.getElementById('btnShowControls');
+  function sceneAwake() {
+    if (!sceneOnly) return;
+    document.body.classList.add('awake');
+    clearTimeout(sceneIdle);
+    sceneIdle = setTimeout(() => document.body.classList.remove('awake'), 3000);
+  }
+  async function stayAwake() {
+    if (!sceneOnly || wakeLock || document.hidden || !navigator.wakeLock) return;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!sceneOnly || wakeLock) { lock.release(); return; }
+      wakeLock = lock;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (e) { /* refused, for example on low battery */ }
+  }
+  function setScene(on) {
+    if (on === sceneOnly) return;
+    sceneOnly = on;
+    document.body.classList.toggle('scene', on);
+    if (on) {
+      sceneAwake(); // show the way back once, then fade it
+      btnShow.focus({ preventScroll: true });
+      stayAwake();
+      const full = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      if (full) full.then(() => { if (!sceneOnly && document.fullscreenElement) return document.exitFullscreen(); }).catch(() => {});
+    } else {
+      clearTimeout(sceneIdle);
+      document.body.classList.remove('awake');
+      btnScene.focus({ preventScroll: true });
+      if (wakeLock) wakeLock.release();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  }
+  btnScene.addEventListener('click', () => setScene(true));
+  // a tap that lands where the faded button is only brings it back; the next one presses it
+  window.addEventListener('pointerdown', () => { tapWoke = sceneOnly && !document.body.classList.contains('awake'); }, { capture: true, passive: true });
+  btnShow.addEventListener('click', e => { if (!tapWoke || e.detail === 0) setScene(false); });
+  for (const e of ['pointermove', 'pointerdown']) window.addEventListener(e, sceneAwake, { passive: true });
+  document.addEventListener('visibilitychange', stayAwake);
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setScene(false); }); // Esc leaves both
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key === 'Escape') setScene(false);
+    else if (e.key === 'h' || e.key === 'H') setScene(!sceneOnly);
+  });
+
   const btnSound = document.getElementById('btnSound');
   function setSound(on) {
     if (on && !audio) {
@@ -3854,7 +3917,8 @@
   }
 
   document.getElementById('btnToggleControls').addEventListener('click', () => {
-    document.getElementById('controlPanel').classList.toggle('hidden');
+    const panel = document.getElementById('controlPanel'); // starts open on wide screens, closed on phones
+    panel.style.display = getComputedStyle(panel).display === 'none' ? 'block' : 'none';
   });
   document.getElementById('chkCanyons').addEventListener('change', e => { params.canyons = e.target.checked; });
   function syncSliders() {

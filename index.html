@@ -235,6 +235,14 @@
 
       <label class="block space-y-1">
         <div class="flex justify-between">
+          <span class="text-[var(--muted-foreground)]">Rain</span>
+          <span id="valRain" class="font-mono tabular-nums font-medium"></span>
+        </div>
+        <input id="slRain" type="range" min="0" max="1" step="0.02" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+      </label>
+
+      <label class="block space-y-1">
+        <div class="flex justify-between">
           <span class="text-[var(--muted-foreground)]">Marine Layer</span>
           <span id="valMarine" class="font-mono tabular-nums font-medium"></span>
         </div>
@@ -404,12 +412,14 @@
     // Steeper beach with an outer bar and more swell: hollow, plunging waves close to shore
     barrel:  { H1: 1.35, H2: 0.85, dir: 306, crossDeg: 40, period: 9.0, ratio2: 0.74, slope: 0.070, bar: 1.0, canyons: false }
   };
+  const RAIN_MAX = 15.0, rainAmount = mmh => Math.min(1.0, Math.sqrt(Math.max(0.0, mmh) / RAIN_MAX)); // rain slider 0..1 from mm per hour
   const params = {
     ...CONDITIONS.typical,
     sets: 1.0,       // 0 = every wave the same height, 1 = natural sets and lulls
     tide: MSL,       // water level above MLLW (m)
     wind: 0.46,      // Wind & capillary ripple intensity [0..1]
     sunElev: 34.0,   // Sun elevation (deg); its bearing follows from this, see sunDirection()
+    rain: 0.0,       // 0 dry .. 1 a downpour (15 mm/h)
     bloom: 0.0,      // red tide: 0 none, 1 a dense bloom of glowing plankton
     marine: 0.08,    // marine layer: 0 clear, 1 thick coastal stratus and haze
     timeScale: 1.0,
@@ -1598,30 +1608,48 @@
   // =========================================================================
   // 7b. SOUND
   //    Nothing is recorded: every sound is filtered noise, shaped by what the water is doing.
-  //    Each breaking wave has its own voice, placed where it is breaking; the swash hisses where the
-  //    sheet runs over sand; waves hitting the piles thud; under the deck it all echoes.
+  //    Each stretch of lip that hits the water is a crash of its own, as deep and long as the wave is
+  //    big; the broken wave then rumbles on; the swash hisses softly where the sheet runs over sand;
+  //    waves hitting the piles thud; rain patters; under the deck it all echoes.
   // =========================================================================
+  const crashLog = fronts.map(() => ({ landed: new Uint8Array(BARREL_NY), since: 0, e: 0, width: 0, H: 0, pan: 0, d: 0 }));
   // What can be heard from `ear` with the listener's right-hand side along `right` (unit, in plan)
   function listen(ear, right) {
     const hear = (x, y, z) => { const dx = x - ear[0], dy = y - ear[1], d = Math.hypot(dx, dy, z - ear[2]); return { d, pan: Math.max(-0.9, Math.min(0.9, (dx * right[0] + dy * right[1]) / (d + 6.0))) }; };
-    const out = { waves: [], swash: { level: 0, pan: 0, d: 100 }, roar: 0, hits: [], under: 0 };
+    const out = { waves: [], swash: { level: 0, pan: 0, d: 100 }, roar: 0, hits: [], crashes: [], under: 0, rain: params.rain };
     let sea = 0.0;
-    for (const w of fronts) {
+    fronts.forEach((w, n) => {
+      const log = crashLog[n];
       let e = 0, near = 0, pan = 0, size = 0, far = 0;
       if (w.active) for (let j = 0; j < BARREL_NY; j += 3) {
-        if (w.stage[j] !== 1) continue;
         const H = w.H[j], tau = w.tau[j], y = sliceY[j];
-        // the lip lands around tau = 1; afterwards the bore rumbles on for as long as it carries foam
+        if (w.stage[j] !== 1) log.landed[j] = 0; else if (tau < 0.5) log.landed[j] &= 2; // a wave can throw a second lip
+        if (w.stage[j] !== 1) continue;
+        const foam = sampleField(foamThick, w.x[j] + 0.8, y);
+        // A crash: the lip hits the water, or, in a wave too long to throw one, the crest first tumbles into whitewater
+        const lands = tau >= 1.0 && !(log.landed[j] & 1), tumbles = foam > 0.45 && !log.landed[j] && H > 0.4;
+        if (lands || tumbles) {
+          log.landed[j] |= lands ? 3 : 2;
+          const q = hear(w.x[j], y, seaLevel + 0.5), width = 3 * (sliceY[1] - sliceY[0]), k = (lands ? 1.0 : 0.6) * H * H * width / Math.pow(1.0 + q.d / 60.0, 2.0);
+          if (!log.e) log.since = simTime;
+          log.e += k; log.width += width; log.H += k * H; log.pan += k * q.pan; log.d += k * q.d;
+        }
+        // afterwards the bore rumbles on for as long as it carries foam
         const crash = tau > 0.0 ? Math.max(0.0, 1.0 - Math.pow((tau - 1.05) / 0.75, 2.0)) : 0.0;
-        const bore = 0.20 * Math.min(1.0, sampleField(foamThick, w.x[j] + 0.8, y) * 1.4);
+        const bore = 0.20 * Math.min(1.0, foam * 1.4);
         const a = Math.pow(Math.min(H, 4.0), 1.8) * Math.max(crash, bore);
         if (a < 1e-3) continue;
-        const q = hear(w.x[j], y, seaLevel + 0.5), k = a / (1.0 + Math.pow(q.d / 13.0, 2.2));
+        const q = hear(w.x[j], y, seaLevel + 0.5), k = a / (1.0 + Math.pow(q.d / 24.0, 2.2));
         e += a; near += k; pan += k * q.pan; size += k * H; far += k * q.d;
       }
       sea += e;
+      if (log.e > 0 && (log.width > 10.0 || simTime - log.since > 0.5 || simTime < log.since)) { // what lands together is heard as one crash
+        const H = log.H / log.e;
+        out.crashes.push({ level: 1.3 * Math.sqrt(log.e / 30.0) * Math.pow(H / 1.6, 1.2), size: H, width: log.width, pan: log.pan / log.e, d: log.d / log.e });
+        log.e = log.width = log.H = log.pan = log.d = 0;
+      }
       out.waves.push(near > 1e-5 ? { level: 1.25 * Math.pow(near / 8.0, 0.8), pan: pan / near, size: size / near, d: far / near } : { level: 0, pan: 0, size: 1, d: 60 });
-    }
+    });
     out.roar = Math.sqrt(sea / 30.0);
     // Swash: thin, fast, foamy water on the beach face
     let sum = 0, pan = 0, far = 0;
@@ -1662,7 +1690,8 @@
     const chain = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); return n[n.length - 1]; };
     const out = gain(0.0), limit = ctx.createDynamicsCompressor();
     limit.threshold.value = -9; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.25;
-    chain(out, filter('highpass', 55, 0.7), limit, ctx.destination);
+    const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 1025 }, (_, i) => 0.97 * Math.tanh(1.3 * (i / 512 - 1)) / Math.tanh(1.3)); // rounds off what the limiter lets through
+    chain(out, filter('highpass', 55, 0.7), limit, soft, ctx.destination);
     // under the deck: short slapping echoes between concrete and water
     const echoIn = gain(0.0), echoTone = filter('lowpass', 900);
     echoIn.connect(echoTone);
@@ -1670,40 +1699,79 @@
       const d = ctx.createDelay(0.2), g = gain(fb), p = ctx.createStereoPanner(); d.delayTime.value = t; p.pan.value = pan;
       echoTone.connect(d); d.connect(g); g.connect(d); chain(d, p, out);
     }
+    const bed = gain(1.0); bed.connect(out); // everything continuous
     const voice = () => { // one breaking wave: body rumble plus a bright tearing layer
       const low = gain(0), high = gain(0), tone = filter('lowpass', 500), air = filter('lowpass', 6000), pan = ctx.createStereoPanner();
       const r = 0.85 + 0.3 * Math.random();
-      chain(play(brown, r), tone, low, pan); chain(play(white, r), filter('highpass', 500), air, high, pan);
-      pan.connect(out); pan.connect(echoIn);
+      chain(play(brown, r), tone, low, pan); chain(play(white, r), filter('highpass', 300), air, high, pan);
+      pan.connect(bed); pan.connect(echoIn);
       return { low, high, tone, air, pan };
     };
     const waves = fronts.map(voice);
-    const roar = gain(0), roarTone = filter('lowpass', 420); chain(play(brown, 0.8), roarTone, roar, out);
-    const hiss = gain(0), hissPan = ctx.createStereoPanner(), fizz = gain(1); chain(play(white, 1), filter('highpass', 1800), filter('lowpass', 9500), fizz, hiss, hissPan, out);
+    // the crash of a lip hitting the water: a boom, the crack of the impact, and the spray raining down after it
+    let ringing = []; // when each crash still sounding will end
+    const crash = (c, t) => {
+      const a = Math.min(1.5, c.level), H = Math.max(0.4, Math.min(4.5, c.size)), at = t + Math.min(200.0, c.d) / 343.0, air = Math.exp(-c.d / 90.0);
+      const tail = 0.9 + 0.75 * H, pan = ctx.createStereoPanner(), low = ctx.createBufferSource(), top = ctx.createBufferSource();
+      low.buffer = brown[0]; top.buffer = white[0]; low.loop = top.loop = true; pan.pan.value = c.pan;
+      const hit = (src, tone, peak, rise, fall) => {
+        const g = gain(0); chain(src, tone, g, pan);
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak * a, at + rise); g.gain.setTargetAtTime(0, at + rise, fall);
+      };
+      const boom = filter('lowpass', 210 - 28 * H, 0.9), body = filter('bandpass', 900, 0.6), crack = filter('bandpass', 1900 - 220 * H, 0.7), spray = filter('lowpass', 5200 * air + 500);
+      body.frequency.setValueAtTime(1000, at); body.frequency.exponentialRampToValueAtTime(300, at + tail); // the pitch falls as the water comes down
+      spray.frequency.setValueAtTime(5200 * air + 500, at); spray.frequency.exponentialRampToValueAtTime(500, at + 1.3 * tail);
+      hit(low, boom, 3.0, 0.030, 0.22 * tail); hit(low, body, 3.0, 0.015, 0.30 * tail);
+      hit(top, crack, 2.2 * air, 0.006, 0.10); hit(top, spray, 0.75 * air, 0.12, 0.38 * tail);
+      pan.connect(out); pan.connect(echoIn);
+      const from = Math.random() * 4.0, end = at + 2.4 * tail;
+      ringing.push(end); low.start(at, from); top.start(at, from); low.stop(end); top.stop(end);
+      low.onended = () => pan.disconnect();
+      // everything else steps back for a moment, as it does to the ear
+      const dip = Math.min(0.7, 0.8 * a);
+      bed.gain.cancelScheduledValues(at); bed.gain.setTargetAtTime(1.0 - dip, at, 0.03); bed.gain.setTargetAtTime(1.0, at + 0.35, 0.6);
+    };
+    const roar = gain(0), roarTone = filter('lowpass', 420); chain(play(brown, 0.8), roarTone, roar, bed);
+    const hiss = gain(0), hissPan = ctx.createStereoPanner(), fizz = gain(1); chain(play(white, 1), filter('highpass', 500), filter('lowpass', 2600), filter('lowpass', 4200), fizz, hiss, hissPan, bed);
     const flutter = gain(0.35); chain(play(brown, 0.12), flutter); flutter.connect(fizz.gain); // the fizz of bursting bubbles is uneven
-    const wind = gain(0), windTone = filter('bandpass', 320, 0.7); chain(play(brown, 1.1), windTone, wind, out);
+    const wind = gain(0), windTone = filter('bandpass', 320, 0.7); chain(play(brown, 1.1), windTone, wind, bed);
+    // rain: a soft wash, and single drops close by
+    const rain = gain(0), rainTone = filter('lowpass', 3200); chain(play(white, 0.9), filter('highpass', 350), rainTone, rain, bed);
+    const drops = (n, level, under, t) => {
+      for (let i = 0; i < n; i++) {
+        const src = ctx.createBufferSource(), g = gain(0), p = ctx.createStereoPanner(), at = t + Math.random() * 0.09, a = level * (0.3 + 0.7 * Math.random() * Math.random());
+        src.buffer = white[0]; p.pan.value = 1.6 * Math.random() - 0.8;
+        chain(src, filter('bandpass', (under ? 500 : 1100) + 1400 * Math.random(), 5.0), g, p, bed);
+        g.gain.setValueAtTime(a, at); g.gain.exponentialRampToValueAtTime(0.0005, at + 0.045);
+        src.start(at, Math.random() * 5.0, 0.05); src.onended = () => p.disconnect();
+      }
+    };
     const to = (param, v, t, k) => param.setTargetAtTime(v, t, k);
     return {
       out,
       update(L, t, breeze) {
         L.waves.forEach((w, k) => {
-          const v = waves[k], late = t + Math.min(200.0, w.d) / 343.0, g = Math.min(1.6, w.level);
+          const v = waves[k], late = t + Math.min(200.0, w.d) / 343.0, g = 0.9 * Math.tanh(w.level / 0.9);
           const rise = g > (v.last || 0) ? 0.07 : 0.55; v.last = g;
-          to(v.low.gain, 2.6 * g, late, rise); to(v.high.gain, 2.0 * g * Math.exp(-w.d / 130.0), late, rise);
+          to(v.low.gain, 0.30 * g, late, rise); to(v.high.gain, 0.14 * g * Math.exp(-w.d / 130.0), late, rise);
           to(v.tone.frequency, 320.0 + 700.0 / Math.max(0.5, w.size), late, 0.2); // bigger waves are deeper
-          to(v.air.frequency, 900.0 + 7500.0 * Math.exp(-w.d / 70.0), late, 0.2);  // distance takes the top off
+          to(v.air.frequency, 700.0 + 3000.0 * Math.exp(-w.d / 70.0), late, 0.2);  // distance takes the top off
           to(v.pan.pan, w.pan, late, 0.15);
         });
-        to(roar.gain, 0.03 + 0.05 * Math.min(1.5, L.roar), t, 1.6);
-        to(hiss.gain, 1.5 * Math.min(0.9, L.swash.level), t, 0.18); to(hissPan.pan, L.swash.pan, t, 0.3);
-        to(wind.gain, 0.03 + 0.22 * breeze * breeze, t, 1.0); to(windTone.frequency, 220.0 + 260.0 * breeze * (1.0 + 0.4 * Math.sin(t * 0.37) + 0.3 * Math.sin(t * 0.91)), t, 0.8);
+        to(roar.gain, 0.012 + 0.02 * Math.min(1.5, L.roar), t, 1.6);
+        ringing = ringing.filter(end => end > t);
+        for (const c of L.crashes.sort((a, b) => b.level - a.level).slice(0, 3)) if (c.level > (ringing.length < 6 ? 0.06 : 0.25) && ringing.length < 14) crash(c, t);
+        to(rain.gain, 0.11 * Math.sqrt(L.rain) * (1.0 - 0.6 * L.under), t, 0.6); to(rainTone.frequency, 3200.0 - 2000.0 * L.under, t, 0.4);
+        if (L.rain > 0.04) drops(Math.round(6 * L.rain + Math.random()), 0.5 + 0.4 * L.rain, L.under > 0.5, t);
+        to(hiss.gain, 0.22 * Math.min(0.9, L.swash.level), t, 0.18); to(hissPan.pan, L.swash.pan, t, 0.3);
+        to(wind.gain, 0.012 + 0.16 * breeze * breeze, t, 1.0); to(windTone.frequency, 220.0 + 260.0 * breeze * (1.0 + 0.4 * Math.sin(t * 0.37) + 0.3 * Math.sin(t * 0.91)), t, 0.8);
         to(echoIn.gain, 0.35 * L.under, t, 0.3);
         for (const q of L.hits.sort((a, b) => b.level - a.level).slice(0, 3)) {
           const g = gain(0), tone = filter('lowpass', 150), slap = gain(0), src = ctx.createBufferSource(), hit = ctx.createStereoPanner(), a = Math.min(1.0, q.level);
           src.buffer = brown[0]; hit.pan.value = q.pan;
           chain(src, tone, g, hit); chain(src, filter('bandpass', 1100, 0.6), slap, hit); hit.connect(out); hit.connect(echoIn);
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(3.2 * a, t + 0.018); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
-          slap.gain.setValueAtTime(0, t); slap.gain.linearRampToValueAtTime(1.3 * a, t + 0.01); slap.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.7 * a, t + 0.018); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+          slap.gain.setValueAtTime(0, t); slap.gain.linearRampToValueAtTime(0.8 * a, t + 0.01); slap.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
           src.start(t, Math.random() * 5.0, 0.8); src.onended = () => hit.disconnect();
         }
       }
@@ -1833,6 +1901,7 @@
     uniform float uBar;   // 0 = natural terrace profile, 1 = barred profile
     uniform float uEdge;  // where the solver hands over to the analytic swell
     uniform float uMarine; // marine layer amount
+    uniform float uRain;   // 0 dry .. 1 downpour
     uniform vec3 uWater;   // sand stirred up by big surf 0..1, red tide 0..1, its glow at night 0..1
     uniform float uHaze;   // extinction per metre
     // Day and night. uSunDir is whichever light dominates: the sun, or the moon once the sun is well down.
@@ -2242,7 +2311,7 @@
       }
 
       float hWater = sA.r, foamLace = sB.g;
-      float wet = clamp(sB.b, 0.0, 1.0);
+      float wet = clamp(max(sB.b, uRain > 0.0 ? smoothstep(0.02, 0.35, uRain) * (0.55 + 0.25 * valueNoise(p * 0.35)) : 0.0), 0.0, 1.0);
 
       if (hWater > (beyond > 0.0 ? 1.5 : 0.12)) { fragColor = vec4(0.10, 0.12, 0.11, 1.0); return; } // the water hides it and draws its own bed
 
@@ -2391,12 +2460,14 @@
         albedo = vec3(0.13, 0.155, 0.21) * (0.7 + 0.6 * cNoise); rough = 0.6; // boat covers, tyres, dark glass
       }
 
+      float puddle = smoothstep(0.02, 0.35, uRain) * smoothstep(0.2, 0.9, N.z) * step(PIER_DECK_Z, vWorldPos.z);
+      albedo *= 1.0 - 0.45 * puddle; rough = mix(rough, 0.25, puddle);
       float NdotL = max(dot(N, L), 0.0), NdotH = max(dot(N, H), 0.0), NdotV = max(dot(N, V), 0.001);
       float underDeckShad = (vMat < 0.5 && vWorldPos.z < PIER_DECK_Z - 0.1) ? pierShadowFactor(vWorldPos, L) : 1.0;
       vec3 bounceCol = vec3(0.08, 0.32, 0.36) * (0.4 + 0.6 * max(L.z, 0.1)) * uSky.z;
       vec3 col = albedo * (skyAmb * ao + bounceCol * max(0.0, -N.z * 0.5 + 0.5) * 0.24 + sunCol * NdotL * 0.78 * underDeckShad);
       col += sunCol * pow(NdotH, mix(220.0, 22.0, rough)) * mix(0.95, 0.08, rough) * NdotL * underDeckShad;
-      if (vMat < 0.5 && rough < 0.4) {
+      if ((vMat < 0.5 && rough < 0.4) || puddle > 0.05) {
         float fr = 0.04 + 0.96 * pow(1.0 - NdotV, 5.0);
         vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
         col = mix(col, evalSky(R, uTime, false), fr * (1.0 - rough) * 0.45);
@@ -2525,6 +2596,17 @@
       return vec3(g * m, max(0.0, t.b * amp * amp * ${(RIPPLE_SLOPE * RIPPLE_SLOPE).toFixed(2)} - dot(g, g)));
     }
 
+    // Slope of the rings left by raindrops: one drop per cell, somewhere new each time
+    vec2 rainRings(vec2 p, float cell, float shift) {
+      vec2 q = p / cell + shift, id = floor(q);
+      float r0 = hash21(id), t = uTime * 1.6 + r0 * 7.0, n = floor(t), age = t - n;
+      vec2 seed = id + n * vec2(17.0, 31.0);
+      if (hash21(seed + 3.7) > 0.25 + 0.75 * uRain) return vec2(0.0);
+      vec2 d = (fract(q) - 0.3 - 0.4 * vec2(hash21(seed), hash21(seed + 9.1))) * cell;
+      float r = length(d), front = age * 0.30 * cell;
+      return d / max(r, 1e-3) * sin((r - front) * 34.0 / cell) * exp(-pow((r - front) / (0.075 * cell), 2.0)) * (1.0 - age);
+    }
+
     // Normal of the wind ripples; 'rough' gets the variance of the slopes too fine to see
     vec3 evalRippleNormal(vec2 p, vec2 vel, float h, float ripAg, float dist, out float rough) {
       float cycle = 3.2;
@@ -2539,7 +2621,8 @@
       else s += mix(ripplePatch(adv0, 3.9, 0.45, 0.7, near), ripplePatch(adv1, 3.9, 0.45, 0.7, near), blendFlow);
       if (dist < 45.0) s += ripplePatch(adv0, 1.05, -0.15, 0.4, 0.075 * wind * film * (1.0 + ripAg) * smoothstep(45.0, 20.0, dist));
       vec2 grad = s.xy;
-      rough = s.z + 0.0012 + 0.004 * uWind;
+      rough = s.z + 0.0012 + 0.004 * uWind + 0.010 * uRain;
+      if (uRain > 0.03 && dist < 40.0) grad += (rainRings(p, 0.31, 0.0) + rainRings(p.yx, 0.23, 5.3).yx + rainRings(p, 0.45, 11.7)) * 0.42 * smoothstep(40.0, 12.0, dist) * film;
 
       // Circular diffraction ripples radiating off Scripps Pier concrete pilings
       if (abs(p.y - PIER_Y) < 9.5 && p.x > BENT_START_X && p.x < PIER_X1) {
@@ -2938,6 +3021,46 @@
     }
   `;
 
+  // --- SHADER 7b: RAIN ---
+  // Drops need no buffer: each works out its place from its number, in a box that travels with the camera
+  const rainVS = `#version 300 es
+    precision highp float;
+    uniform mat4 uVP; uniform vec3 uCamPos; uniform float uTime; uniform float uPx; uniform vec3 uFall;
+    out float vAlong; out float vAlpha; out vec3 vWorldPos;
+    ${COMMON_GLSL}
+    void main() {
+      float id = float(gl_InstanceID);
+      vec3 r = fract(sin(vec3(id * 12.9898, id * 78.233, id * 37.719) + 1.0) * vec3(4375.85, 2246.31, 3571.17));
+      float far = step(0.6, fract(id * 0.6180340)); // two boxes: drops close by, longer veils beyond
+      vec3 box = mix(vec3(18.0, 18.0, 12.0), vec3(60.0, 60.0, 30.0), far);
+      vec3 vel = uFall * (0.85 + 0.3 * r.y);
+      vec3 p = uCamPos + mod(r * box + vel * uTime - uCamPos + 0.5 * box, box) - 0.5 * box;
+      vec2 k = vec2[6](vec2(-1.0, 0.0), vec2(1.0, 0.0), vec2(1.0), vec2(-1.0, 0.0), vec2(1.0), vec2(-1.0, 1.0))[gl_VertexID];
+      vec3 axis = normalize(vel), toCam = uCamPos - p;
+      float d = length(toCam);
+      vec3 side = normalize(cross(axis, toCam / d) + vec3(1e-4));
+      float w = max(0.0018, 0.55 * uPx * d); // never thinner than about a pixel; fainter instead
+      vAlpha = min(1.0, 0.0045 / w) * smoothstep(0.7, 2.0, d) * (1.0 - smoothstep(0.38, 0.5, length((p - uCamPos).xy) / box.x)) * mix(0.55, 1.6, far);
+      // the deck keeps what is under it dry
+      float south = p.x > PLAT_X0 ? PLAT_Y1 : PIER_Y + PIER_HALF_W;
+      if (p.z < PIER_DECK_Z && p.x > PIER_X0 && p.x < PIER_X1 && p.y > PIER_Y - PIER_HALF_W && p.y < south) vAlpha = 0.0;
+      vWorldPos = p + side * k.x * w + axis * (k.y - 0.5) * mix(0.24, 0.42, far);
+      vAlong = k.y;
+      gl_Position = vAlpha <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : uVP * vec4(vWorldPos, 1.0);
+    }
+  `;
+  const rainFS = `#version 300 es
+    precision highp float;
+    in float vAlong; in float vAlpha; in vec3 vWorldPos;
+    uniform vec3 uCamPos; uniform float uTime;
+    out vec4 fragColor;
+    ${COMMON_GLSL}
+    void main() {
+      vec3 col = ambientLight(vWorldPos, vec3(0.0, 0.0, 1.0), uTime) * 0.85;
+      fragColor = vec4(acesTonemap(col), clamp(vAlpha * 0.75, 0.0, 0.5) * smoothstep(0.0, 0.3, vAlong) * smoothstep(1.0, 0.7, vAlong));
+    }
+  `;
+
   // --- SHADER 8: CAMPUS BUILDINGS, PELICANS & SURFERS ---
   const propVS = `#version 300 es
     precision highp float;
@@ -2981,13 +3104,14 @@
         albedo *= (0.93 + 0.12 * valueNoise(vec2(along * 1.7, vWorldPos.z * 0.4))) * (1.0 - 0.80 * win);
       }
       float sh = dist < 400.0 ? pierShadowFactor(vWorldPos, L) : 1.0;
+      albedo *= 1.0 - 0.30 * smoothstep(0.02, 0.35, uRain) * max(N.z, 0.0); // wet roofs and leaves
       vec3 col = albedo * (skyAmb * (0.72 + 0.28 * N.z) + sunCol * max(dot(N, L), 0.0) * 0.74 * sh) + glass;
       col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
 
-  let propProg, skyProg, beachProg, pierProg, oceanProg, barrelProg, splashSheetProg, streakProg;
+  let propProg, skyProg, beachProg, pierProg, oceanProg, barrelProg, splashSheetProg, streakProg, rainProg;
   try {
     skyProg = createProgram(skyVS, skyFS);
     beachProg = createProgram(beachVS, beachFS);
@@ -2996,6 +3120,7 @@
     barrelProg = createProgram(barrelVS, barrelFS);
     splashSheetProg = createProgram(splashSheetVS, splashSheetFS);
     streakProg = createProgram(streakVS, streakFS);
+    rainProg = createProgram(rainVS, rainFS);
     propProg = createProgram(propVS, propFS);
   } catch (e) {
     showError(e.message);
@@ -3848,6 +3973,7 @@
     Dir: ['dir', v => compass(v) + ' ' + Math.round(v) + '°'], Angle: ['crossDeg', v => Math.round(v) + '°'],
     Period: ['period', v => v.toFixed(1) + ' s'], Sets: ['sets', v => v < 0.03 ? 'even waves' : v > 0.97 ? 'natural' : Math.round(v * 100) + '%'], Slope: ['slope', v => v.toFixed(3)], Tide: ['tide', fmtTide],
     Wind: ['wind', v => v.toFixed(2)], Sun: ['sunElev', v => (v < -0.5 ? '\u2212' : '') + Math.abs(Math.round(v)) + '°' + (v < -12 ? ' night' : v < -0.8 ? ' dusk' : '')],
+    Rain: ['rain', v => v < 0.04 ? 'dry' : (RAIN_MAX * v * v).toFixed(v < 0.8 ? 1 : 0) + ' mm/h'],
     Marine: ['marine', v => Math.round(v * 100) + '%'], Bloom: ['bloom', v => Math.round(v * 100) + '%'], TimeScale: ['timeScale', v => v.toFixed(2) + '×']
   };
   for (const [id, [key, fmt]] of Object.entries(SLIDERS)) {
@@ -4149,6 +4275,14 @@
       const vis = sky.vis !== null && sky.vis < 9000 ? ', visibility ' + (sky.vis / 1000).toFixed(1) + ' km' : '';
       say.push(sky.base !== null ? 'Low cloud at ' + Math.round(sky.base / 10) * 10 + ' m' + vis : vis ? 'Haze' + vis : 'No marine layer');
     } else missing.push('cloud');
+    // rain, if an airport observer or sensor reports it: light, moderate or heavy
+    const wet = Math.max(...[skyA, skyB].map(o => {
+      const p = o && o.properties;
+      if (!p || !(now - Date.parse(p.timestamp) < 2 * 3600e3) || !Array.isArray(p.presentWeather)) return 0;
+      return Math.max(0, ...p.presentWeather.map(w => /rain|drizzle|thunder/.test(w.weather) && !w.inVicinity ? { light: 1.2, heavy: 10 }[w.intensity] || 4 : 0));
+    }));
+    if (sky || wet) set.rain = rainAmount(wet);
+    if (wet) say.push((wet < 2 ? 'Light rain' : wet > 8 ? 'Heavy rain' : 'Rain') + ' (airport reports)');
     const bloom = typeof hab === 'string' ? bloomFrom(hab, now) : null;
     if (bloom) {
       set.bloom = lastBloom = bloom.amount;
@@ -4210,10 +4344,11 @@
   const day = (ms, o) => new Date(ms).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', ...o });
 
   // Weather Service values each hold for a stretch of time, written like 2026-12-28T06:00:00+00:00/P1DT6H
-  function gridAt(series, t) {
+  function gridAt(series, t, perHour) {
     for (const v of (series && series.values) || []) {
       const [from, len] = v.validTime.split('/'), m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(len) || [], a = Date.parse(from);
-      if (t >= a && t < a + ((m[1] || 0) * 24 + +(m[2] || 0) + (m[3] || 0) / 60) * HOUR) return num(v.value);
+      const hours = (m[1] || 0) * 24 + +(m[2] || 0) + (m[3] || 0) / 60;
+      if (t >= a && t < a + hours * HOUR) return perHour ? num(v.value) / hours : num(v.value);
     }
     return null;
   }
@@ -4272,7 +4407,10 @@
       params.marine = marineAmount(cover / 100, vis === null ? null : Math.max(100, vis));
       say.push((cover >= 40 ? 'Low cloud ' + Math.round(cover) + '%' : 'No marine layer') + (vis !== null && vis < 9000 ? ', visibility ' + (vis / 1000).toFixed(1) + ' km' : ''));
     } else { params.marine = DAY_DEFAULTS.marine; missing.push('low cloud'); }
-    if (rain >= 30) say.push(Math.round(rain) + '% chance of rain (not drawn)');
+    // rain falls in the scene when it is more likely than not, at the average forecast for those hours
+    const fall = gridAt(p.quantitativePrecipitation, t, true), wet = rain >= 50 && fall > 0;
+    params.rain = wet ? Math.max(0.16, rainAmount(fall)) : 0.0;
+    if (rain >= 20) say.push(Math.round(rain) + '% chance of rain' + (wet ? ', about ' + (fall < 0.1 ? 'a trace' : fall.toFixed(1) + ' mm/h') : ' (left dry)'));
     params.bloom = lastBloom;
     liveLight();
     syncSliders();
@@ -4364,7 +4502,7 @@
   }
 
   let condition = 'live';
-  const DAY_DEFAULTS = { sets: 1.0, tide: MSL, wind: 0.46, marine: 0.08, bloom: 0.0 };
+  const DAY_DEFAULTS = { sets: 1.0, tide: MSL, wind: 0.46, marine: 0.08, rain: 0.0, bloom: 0.0 };
   function setCondition(name) {
     const real = n => n === 'live' || n === 'forecast', keep = condition === 'live' && name === 'forecast';
     if (real(condition) && !real(name)) Object.assign(params, DAY_DEFAULTS); // live readings stay in Live
@@ -4397,7 +4535,7 @@
   // =========================================================================
   // 12. UNIFORM CACHE & MAIN REAL-TIME RENDER LOOP
   // =========================================================================
-  const SEA = ['uSunTrue', 'uMoonDir', 'uKey', 'uSky', 'uLamp', 'uTide', 'uBar', 'uEdge', 'uMarine', 'uExpo', 'uWater', 'uHaze', 'uCoast', 'uLandNear', 'uLandFar'];
+  const SEA = ['uSunTrue', 'uMoonDir', 'uKey', 'uSky', 'uLamp', 'uTide', 'uBar', 'uEdge', 'uMarine', 'uRain', 'uExpo', 'uWater', 'uHaze', 'uCoast', 'uLandNear', 'uLandFar'];
   function getLocs(prog, names) { const m = {}; for (const n of names.concat(SEA)) m[n] = gl.getUniformLocation(prog, n); return m; }
   const propLoc = getLocs(propProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
   const treeLoc = getLocs(treeProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime', 'uWind']);
@@ -4432,6 +4570,7 @@
   const oceanLoc = getLocs(oceanProg, ['uVP', 'uSimA', 'uSimB', 'uTime', 'uSlope', 'uSwell1', 'uSwell2', 'uSets', 'uSetRoll', 'uSeaCap', 'uWind', 'uCamPos', 'uSunDir']);
   const barrelLoc = getLocs(barrelProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime', 'uWind']);
   const splashLoc = getLocs(splashSheetProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
+  const rainLoc = getLocs(rainProg, ['uVP', 'uCamPos', 'uTime', 'uPx', 'uFall']);
   const streakLoc = getLocs(streakProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
 
   // Keeps the picture smooth on slower devices. If drawing is what takes the time, fewer pixels are drawn; if the
@@ -4484,12 +4623,13 @@
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   function setSea(loc) {
     gl.uniform1f(loc.uTide, seaLevel); gl.uniform1f(loc.uBar, params.bar); gl.uniform1f(loc.uEdge, xEdge);
-    gl.uniform1f(loc.uMarine, params.marine);
-    gl.uniform1f(loc.uExpo, 1.0 - (0.22 * ramp(-3.0, 3.0, params.sunElev) + 0.18 * ramp(6.0, 24.0, params.sunElev)) * (1.0 - 0.45 * params.marine));
+    const wetSky = ramp(0.02, 0.30, params.rain), cloudy = Math.max(params.marine, 0.8 * wetSky);
+    gl.uniform1f(loc.uMarine, cloudy); gl.uniform1f(loc.uRain, params.rain);
+    gl.uniform1f(loc.uExpo, 1.0 - (0.22 * ramp(-3.0, 3.0, params.sunElev) + 0.18 * ramp(6.0, 24.0, params.sunElev)) * (1.0 - 0.45 * cloudy) - (0.12 * wetSky + 0.12 * params.rain) * ramp(-3.0, 3.0, params.sunElev));
     gl.uniform3f(loc.uWater, ramp(0.7, 2.8, Math.hypot(params.H1, params.H2)), params.bloom, params.bloom * (1.0 - light.sky[0]));
     gl.uniform3fv(loc.uSunTrue, light.sun); gl.uniform3fv(loc.uMoonDir, light.moon);
-    gl.uniform4fv(loc.uKey, light.keyCol); gl.uniform4fv(loc.uSky, light.sky); gl.uniform4fv(loc.uLamp, light.lamp);
-    gl.uniform1f(loc.uHaze, 0.00020 + 0.0045 * params.marine * params.marine);
+    gl.uniform4f(loc.uKey, light.keyCol[0], light.keyCol[1], light.keyCol[2], light.keyCol[3] * (1.0 - 0.6 * wetSky)); gl.uniform4fv(loc.uSky, light.sky); gl.uniform4fv(loc.uLamp, light.lamp);
+    gl.uniform1f(loc.uHaze, 0.00020 + 0.0045 * params.marine * params.marine + 0.0016 * params.rain);
     gl.uniform1i(loc.uLandNear, 2); gl.uniform1i(loc.uLandFar, 3); gl.uniform1i(loc.uCoast, 4); gl.uniform1i(loc.uGroundNear, 6); gl.uniform1i(loc.uGroundFar, 7);
   }
 
@@ -4664,6 +4804,15 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, streakInstVbo);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, streakInstData.subarray(0, activeS * streakStride));
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeS);
+    }
+    // PASS 8: rain, slanting with the wind that blows in from the sea
+    if (params.rain >= 0.04) {
+      gl.useProgram(rainProg); setSea(rainLoc);
+      gl.uniformMatrix4fv(rainLoc.uVP, false, vp); gl.uniform3fv(rainLoc.uCamPos, camPos); gl.uniform1f(rainLoc.uTime, simTime);
+      gl.uniform1f(rainLoc.uPx, 2.0 * Math.tan(24 * Math.PI / 180) / Math.max(1, canvas.height));
+      gl.uniform3f(rainLoc.uFall, -7.0 * params.wind, 1.5 * params.wind, -(6.0 + 2.5 * params.rain)); // m/s
+      gl.bindVertexArray(skyVao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, Math.round(1500 + 12500 * params.rain));
     }
     gl.depthMask(true);
     gl.bindVertexArray(null);

@@ -1608,8 +1608,8 @@
   // =========================================================================
   // 7b. SOUND
   //    Nothing is recorded: every sound is filtered noise, shaped by what the water is doing.
-  //    Each stretch of lip that hits the water is a crash of its own, as deep and long as the wave is
-  //    big; the broken wave then rumbles on; the swash hisses softly where the sheet runs over sand;
+  //    Each stretch of lip that hits the water makes that wave's rush of water swell, louder and longer
+  //    the bigger it is; the broken wave then washes on; the swash hisses softly where the sheet runs over sand;
   //    waves hitting the piles thud; rain patters; under the deck it all echoes.
   // =========================================================================
   const crashLog = fronts.map(() => ({ landed: new Uint8Array(BARREL_NY), since: 0, e: 0, width: 0, H: 0, pan: 0, d: 0 }));
@@ -1645,7 +1645,7 @@
       sea += e;
       if (log.e > 0 && (log.width > 10.0 || simTime - log.since > 0.5 || simTime < log.since)) { // what lands together is heard as one crash
         const H = log.H / log.e;
-        out.crashes.push({ level: 1.3 * Math.sqrt(log.e / 30.0) * Math.pow(H / 1.6, 1.2), size: H, width: log.width, pan: log.pan / log.e, d: log.d / log.e });
+        out.crashes.push({ n, level: 1.3 * Math.sqrt(log.e / 30.0) * Math.pow(H / 1.6, 1.2), size: H, width: log.width, pan: log.pan / log.e, d: log.d / log.e });
         log.e = log.width = log.H = log.pan = log.d = 0;
       }
       out.waves.push(near > 1e-5 ? { level: 1.25 * Math.pow(near / 8.0, 0.8), pan: pan / near, size: size / near, d: far / near } : { level: 0, pan: 0, size: 1, d: 60 });
@@ -1699,49 +1699,26 @@
       const d = ctx.createDelay(0.2), g = gain(fb), p = ctx.createStereoPanner(); d.delayTime.value = t; p.pan.value = pan;
       echoTone.connect(d); d.connect(g); g.connect(d); chain(d, p, out);
     }
-    const bed = gain(1.0); bed.connect(out); // everything continuous
-    const voice = () => { // one breaking wave: body rumble plus a bright tearing layer
+    const voice = () => { // one breaking wave: the rush of falling water, with a body under it but no boom, which sounds like thunder
       const low = gain(0), high = gain(0), tone = filter('lowpass', 500), air = filter('lowpass', 6000), pan = ctx.createStereoPanner();
       const r = 0.85 + 0.3 * Math.random();
-      chain(play(brown, r), tone, low, pan); chain(play(white, r), filter('highpass', 300), air, high, pan);
-      pan.connect(bed); pan.connect(echoIn);
-      return { low, high, tone, air, pan };
+      chain(play(brown, r), filter('highpass', 130), tone, low, pan); chain(play(white, r), filter('highpass', 500), air, high, pan);
+      pan.connect(out); pan.connect(echoIn);
+      return { low, high, tone, air, pan, surge: 0, fall: 1 };
     };
     const waves = fronts.map(voice);
-    // the crash of a lip hitting the water: a boom, the crack of the impact, and the spray raining down after it
-    let ringing = []; // when each crash still sounding will end
-    const crash = (c, t) => {
-      const a = Math.min(1.5, c.level), H = Math.max(0.4, Math.min(4.5, c.size)), at = t + Math.min(200.0, c.d) / 343.0, air = Math.exp(-c.d / 90.0);
-      const tail = 0.9 + 0.75 * H, pan = ctx.createStereoPanner(), low = ctx.createBufferSource(), top = ctx.createBufferSource();
-      low.buffer = brown[0]; top.buffer = white[0]; low.loop = top.loop = true; pan.pan.value = c.pan;
-      const hit = (src, tone, peak, rise, fall) => {
-        const g = gain(0); chain(src, tone, g, pan);
-        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak * a, at + rise); g.gain.setTargetAtTime(0, at + rise, fall);
-      };
-      const boom = filter('lowpass', 210 - 28 * H, 0.9), body = filter('bandpass', 900, 0.6), crack = filter('bandpass', 1900 - 220 * H, 0.7), spray = filter('lowpass', 5200 * air + 500);
-      body.frequency.setValueAtTime(1000, at); body.frequency.exponentialRampToValueAtTime(300, at + tail); // the pitch falls as the water comes down
-      spray.frequency.setValueAtTime(5200 * air + 500, at); spray.frequency.exponentialRampToValueAtTime(500, at + 1.3 * tail);
-      hit(low, boom, 3.0, 0.030, 0.22 * tail); hit(low, body, 3.0, 0.015, 0.30 * tail);
-      hit(top, crack, 2.2 * air, 0.006, 0.10); hit(top, spray, 0.75 * air, 0.12, 0.38 * tail);
-      pan.connect(out); pan.connect(echoIn);
-      const from = Math.random() * 4.0, end = at + 2.4 * tail;
-      ringing.push(end); low.start(at, from); top.start(at, from); low.stop(end); top.stop(end);
-      low.onended = () => pan.disconnect();
-      // everything else steps back for a moment, as it does to the ear
-      const dip = Math.min(0.7, 0.8 * a);
-      bed.gain.cancelScheduledValues(at); bed.gain.setTargetAtTime(1.0 - dip, at, 0.03); bed.gain.setTargetAtTime(1.0, at + 0.35, 0.6);
-    };
-    const roar = gain(0), roarTone = filter('lowpass', 420); chain(play(brown, 0.8), roarTone, roar, bed);
-    const hiss = gain(0), hissPan = ctx.createStereoPanner(), fizz = gain(1); chain(play(white, 1), filter('highpass', 500), filter('lowpass', 2600), filter('lowpass', 4200), fizz, hiss, hissPan, bed);
+    let lastHit = -1.0, lastT = 0.0;
+    const roar = gain(0), roarTone = filter('lowpass', 420); chain(play(brown, 0.8), roarTone, roar, out);
+    const hiss = gain(0), hissPan = ctx.createStereoPanner(), fizz = gain(1); chain(play(white, 1), filter('highpass', 500), filter('lowpass', 2600), filter('lowpass', 4200), fizz, hiss, hissPan, out);
     const flutter = gain(0.35); chain(play(brown, 0.12), flutter); flutter.connect(fizz.gain); // the fizz of bursting bubbles is uneven
-    const wind = gain(0), windTone = filter('bandpass', 320, 0.7); chain(play(brown, 1.1), windTone, wind, bed);
+    const wind = gain(0), windTone = filter('bandpass', 320, 0.7); chain(play(brown, 1.1), windTone, wind, out);
     // rain: a soft wash, and single drops close by
-    const rain = gain(0), rainTone = filter('lowpass', 3200); chain(play(white, 0.9), filter('highpass', 350), rainTone, rain, bed);
+    const rain = gain(0), rainTone = filter('lowpass', 3200); chain(play(white, 0.9), filter('highpass', 350), rainTone, rain, out);
     const drops = (n, level, under, t) => {
       for (let i = 0; i < n; i++) {
         const src = ctx.createBufferSource(), g = gain(0), p = ctx.createStereoPanner(), at = t + Math.random() * 0.09, a = level * (0.3 + 0.7 * Math.random() * Math.random());
         src.buffer = white[0]; p.pan.value = 1.6 * Math.random() - 0.8;
-        chain(src, filter('bandpass', (under ? 500 : 1100) + 1400 * Math.random(), 5.0), g, p, bed);
+        chain(src, filter('bandpass', (under ? 500 : 1100) + 1400 * Math.random(), 5.0), g, p, out);
         g.gain.setValueAtTime(a, at); g.gain.exponentialRampToValueAtTime(0.0005, at + 0.045);
         src.start(at, Math.random() * 5.0, 0.05); src.onended = () => p.disconnect();
       }
@@ -1750,29 +1727,35 @@
     return {
       out,
       update(L, t, breeze) {
+        const dt = Math.max(0.0, Math.min(1.0, t - lastT)); lastT = t;
+        for (const v of waves) v.surge *= Math.exp(-dt / v.fall);
+        for (const c of L.crashes) { // water coming down: this wave's rush swells at once, and a big one takes longer to die away
+          const v = waves[c.n], a = Math.min(1.4, c.level);
+          if (a > v.surge) { v.surge = a; v.fall = 0.6 + 0.45 * Math.min(4.0, c.size); v.from = c.pan; v.far = c.d; }
+        }
         L.waves.forEach((w, k) => {
-          const v = waves[k], late = t + Math.min(200.0, w.d) / 343.0, g = 0.9 * Math.tanh(w.level / 0.9);
-          const rise = g > (v.last || 0) ? 0.07 : 0.55; v.last = g;
-          to(v.low.gain, 0.30 * g, late, rise); to(v.high.gain, 0.14 * g * Math.exp(-w.d / 130.0), late, rise);
-          to(v.tone.frequency, 320.0 + 700.0 / Math.max(0.5, w.size), late, 0.2); // bigger waves are deeper
-          to(v.air.frequency, 700.0 + 3000.0 * Math.exp(-w.d / 70.0), late, 0.2);  // distance takes the top off
-          to(v.pan.pan, w.pan, late, 0.15);
+          const v = waves[k], hit = v.surge > 0.05, d = hit ? v.far : w.d, late = t + Math.min(200.0, d) / 343.0;
+          const g = 0.10 * Math.tanh(w.level) + 0.82 * v.surge, rise = g > (v.last || 0) ? 0.09 : 0.30; v.last = g;
+          to(v.low.gain, 1.0 * g, late, rise); to(v.high.gain, 2.3 * g * Math.exp(-d / 260.0), late, rise);
+          to(v.tone.frequency, 380.0 + 700.0 / Math.max(0.5, w.size), late, 0.2); // bigger waves are deeper
+          to(v.air.frequency, 1500.0 + 3600.0 * Math.exp(-d / 80.0), late, 0.2);  // distance takes the top off
+          to(v.pan.pan, hit ? v.from : w.pan, late, 0.15);
         });
         to(roar.gain, 0.012 + 0.02 * Math.min(1.5, L.roar), t, 1.6);
-        ringing = ringing.filter(end => end > t);
-        for (const c of L.crashes.sort((a, b) => b.level - a.level).slice(0, 3)) if (c.level > (ringing.length < 6 ? 0.06 : 0.25) && ringing.length < 14) crash(c, t);
         to(rain.gain, 0.11 * Math.sqrt(L.rain) * (1.0 - 0.6 * L.under), t, 0.6); to(rainTone.frequency, 3200.0 - 2000.0 * L.under, t, 0.4);
         if (L.rain > 0.04) drops(Math.round(6 * L.rain + Math.random()), 0.5 + 0.4 * L.rain, L.under > 0.5, t);
         to(hiss.gain, 0.22 * Math.min(0.9, L.swash.level), t, 0.18); to(hissPan.pan, L.swash.pan, t, 0.3);
         to(wind.gain, 0.012 + 0.16 * breeze * breeze, t, 1.0); to(windTone.frequency, 220.0 + 260.0 * breeze * (1.0 + 0.4 * Math.sin(t * 0.37) + 0.3 * Math.sin(t * 0.91)), t, 0.8);
         to(echoIn.gain, 0.35 * L.under, t, 0.3);
-        for (const q of L.hits.sort((a, b) => b.level - a.level).slice(0, 3)) {
-          const g = gain(0), tone = filter('lowpass', 150), slap = gain(0), src = ctx.createBufferSource(), hit = ctx.createStereoPanner(), a = Math.min(1.0, q.level);
+        // waves against the piles: a slosh over a dull thud. Slow to rise: noise that starts and stops at once is a snare drum
+        if (L.hits.length && t - lastHit > 0.3) for (const q of L.hits.sort((a, b) => b.level - a.level).slice(0, 2)) {
+          lastHit = t;
+          const g = gain(0), slosh = gain(0), src = ctx.createBufferSource(), hit = ctx.createStereoPanner(), a = Math.min(1.0, q.level);
           src.buffer = brown[0]; hit.pan.value = q.pan;
-          chain(src, tone, g, hit); chain(src, filter('bandpass', 1100, 0.6), slap, hit); hit.connect(out); hit.connect(echoIn);
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.7 * a, t + 0.018); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
-          slap.gain.setValueAtTime(0, t); slap.gain.linearRampToValueAtTime(0.8 * a, t + 0.01); slap.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          src.start(t, Math.random() * 5.0, 0.8); src.onended = () => hit.disconnect();
+          chain(src, filter('lowpass', 150), g, hit); chain(src, filter('bandpass', 600, 0.4), slosh, hit); hit.connect(out); hit.connect(echoIn);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.7 * a, t + 0.035); g.gain.setTargetAtTime(0, t + 0.035, 0.16);
+          slosh.gain.setValueAtTime(0, t); slosh.gain.linearRampToValueAtTime(0.7 * a, t + 0.13); slosh.gain.setTargetAtTime(0, t + 0.13, 0.28);
+          src.start(t, Math.random() * 5.0, 1.8); src.onended = () => hit.disconnect();
         }
       }
     };

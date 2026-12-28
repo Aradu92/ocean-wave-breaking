@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Jolla &amp; Scripps Pier — Ocean Wave Breaking &amp; Interference Hydrodynamics</title>
+  <title>La Jolla &amp; Scripps Pier — True 3D Barreling Waves &amp; Liquid Splashes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body {
@@ -70,7 +70,7 @@
           <h1 class="text-sm font-semibold tracking-tight truncate">La Jolla &amp; Scripps Pier Surf Engine</h1>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] truncate">
-          Cross-Swell Interference &middot; Offshore Plunging Barrels &middot; Piling Impacts
+          True 3D Hollow Barrels &middot; Cross-Swell Interference &middot; 3D Liquid Splashes
         </p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -88,11 +88,11 @@
       <button data-cam="lajolla" class="cam-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95 ring-2 ring-[var(--primary)]">
         La Jolla Shore
       </button>
+      <button data-cam="barrel" class="cam-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95">
+        Inside Barrel
+      </button>
       <button data-cam="pier" class="cam-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95">
         Pier Splash
-      </button>
-      <button data-cam="barrel" class="cam-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95">
-        Offshore Barrel
       </button>
       <button data-cam="aerial" class="cam-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95">
         Interference Aerial
@@ -106,7 +106,7 @@
   <!-- Top-Right Collapsible Physics Control Drawer -->
   <aside id="controlPanel" class="fixed top-28 sm:top-3 right-3 z-20 w-[calc(100vw-24px)] sm:w-80 max-h-[calc(100vh-132px)] sm:max-h-[calc(100vh-24px)] overflow-y-auto glass-panel rounded-xl p-3.5 shadow-xl space-y-3 hidden sm:block">
     <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
-      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Swell Interference &amp; Surf</span>
+      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Swell Interference &amp; Barrel</span>
       <button id="btnResetParams" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Reset</button>
     </div>
 
@@ -114,9 +114,9 @@
       <label class="block space-y-1">
         <div class="flex justify-between">
           <span class="text-[var(--muted-foreground)]">Swell 1 Height (WNW H&#8321;)</span>
-          <span id="valH1" class="font-mono tabular-nums font-medium">1.25 m</span>
+          <span id="valH1" class="font-mono tabular-nums font-medium">1.35 m</span>
         </div>
-        <input id="slH1" type="range" min="0.40" max="2.10" step="0.05" value="1.25" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slH1" type="range" min="0.45" max="2.20" step="0.05" value="1.35" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
@@ -124,31 +124,31 @@
           <span class="text-[var(--muted-foreground)]">Swell 2 Cross-Swell (SW H&#8322;)</span>
           <span id="valH2" class="font-mono tabular-nums font-medium">0.85 m</span>
         </div>
-        <input id="slH2" type="range" min="0.00" max="1.60" step="0.05" value="0.85" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slH2" type="range" min="0.00" max="1.65" step="0.05" value="0.85" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
         <div class="flex justify-between">
           <span class="text-[var(--muted-foreground)]">Cross-Swell Angle (&Delta;&theta;)</span>
-          <span id="valAngle" class="font-mono tabular-nums font-medium">42&deg;</span>
+          <span id="valAngle" class="font-mono tabular-nums font-medium">40&deg;</span>
         </div>
-        <input id="slAngle" type="range" min="0" max="68" step="2" value="42" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slAngle" type="range" min="0" max="68" step="2" value="40" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
         <div class="flex justify-between">
           <span class="text-[var(--muted-foreground)]">Primary Period (T&#8321;)</span>
-          <span id="valPeriod" class="font-mono tabular-nums font-medium">9.2 s</span>
+          <span id="valPeriod" class="font-mono tabular-nums font-medium">9.0 s</span>
         </div>
-        <input id="slPeriod" type="range" min="5.5" max="13.5" step="0.1" value="9.2" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slPeriod" type="range" min="5.5" max="13.5" step="0.1" value="9.0" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
         <div class="flex justify-between">
           <span class="text-[var(--muted-foreground)]">Beach Slope (tan &beta;)</span>
-          <span id="valSlope" class="font-mono tabular-nums font-medium">0.068</span>
+          <span id="valSlope" class="font-mono tabular-nums font-medium">0.070</span>
         </div>
-        <input id="slSlope" type="range" min="0.038" max="0.120" step="0.002" value="0.068" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slSlope" type="range" min="0.038" max="0.120" step="0.002" value="0.070" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
@@ -180,20 +180,20 @@
     <div class="border-t border-[var(--border)] pt-2.5 space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Live Wave Telemetry</span>
-        <span id="breakerBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Plunging</span>
+        <span id="breakerBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Plunging Barrel</span>
       </div>
       <div class="grid grid-cols-2 gap-1.5 text-xs">
         <div class="rounded-lg bg-[var(--background)]/60 border border-[var(--border)] px-2.5 py-1.5">
-          <div class="text-[var(--muted-foreground)]">Constructive H&#8321;+H&#8322;</div>
-          <div id="telConstructive" class="font-mono tabular-nums font-semibold">2.10 m</div>
+          <div class="text-[var(--muted-foreground)]">Constructive Peak</div>
+          <div id="telConstructive" class="font-mono tabular-nums font-semibold">2.20 m</div>
         </div>
         <div class="rounded-lg bg-[var(--background)]/60 border border-[var(--border)] px-2.5 py-1.5">
-          <div class="text-[var(--muted-foreground)]">Destructive |H&#8321;&minus;H&#8322;|</div>
-          <div id="telDestructive" class="font-mono tabular-nums font-semibold">0.40 m</div>
+          <div class="text-[var(--muted-foreground)]">Destructive Node</div>
+          <div id="telDestructive" class="font-mono tabular-nums font-semibold">0.50 m</div>
         </div>
         <div class="rounded-lg bg-[var(--background)]/60 border border-[var(--border)] px-2.5 py-1.5">
-          <div class="text-[var(--muted-foreground)]">Iribarren &xi;&#8320;</div>
-          <div id="telIribarren" class="font-mono tabular-nums font-semibold">0.62</div>
+          <div class="text-[var(--muted-foreground)]">Barrel Tube Height</div>
+          <div id="telBarrelH" class="font-mono tabular-nums font-semibold">2.1 m</div>
         </div>
         <div class="rounded-lg bg-[var(--background)]/60 border border-[var(--border)] px-2.5 py-1.5">
           <div class="text-[var(--muted-foreground)]">Pier Impact Peak</div>
@@ -202,17 +202,17 @@
       </div>
     </div>
 
-    <!-- Live Cross-Section Oscilloscope -->
+    <!-- Live Cross-Section Oscilloscope (Includes True Overturning Barrel Curve!) -->
     <div class="border-t border-[var(--border)] pt-2.5 space-y-1.5">
       <div class="flex items-center justify-between text-xs">
-        <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Surf Cross-Section &eta;(x, t)</span>
+        <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Live Barrel &amp; Swash Profile</span>
         <span class="text-[var(--muted-foreground)] font-mono">Outer Bar &rarr; Shore</span>
       </div>
-      <canvas id="profileCanvas" width="290" height="96" class="w-full h-24 rounded-lg border border-[var(--border)] bg-[var(--background)]/75"></canvas>
+      <canvas id="profileCanvas" width="290" height="104" class="w-full h-26 rounded-lg border border-[var(--border)] bg-[var(--background)]/75"></canvas>
       <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>Swash/Wave</span>
+        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>Barrel Lip</span>
         <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>Backwash</span>
-        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-white border border-slate-400"></span>Breaker/Foam</span>
+        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-white border border-slate-400"></span>Splash/Foam</span>
       </div>
     </div>
   </aside>
@@ -263,72 +263,63 @@
   const G = 9.81;
 
   const params = {
-    H1: 1.25,        // Primary WNW groundswell height (m)
+    H1: 1.35,        // Primary WNW groundswell height (m)
     H2: 0.85,        // Secondary SW cross-swell height (m) -> drives constructive/destructive interference!
-    crossDeg: 42.0,  // Angular separation between Swell 1 and Swell 2 (deg)
-    period: 9.2,     // Primary swell period T1 (s)
-    slope: 0.068,    // La Jolla Shores beach slope tan(beta)
+    crossDeg: 40.0,  // Angular separation between Swell 1 and Swell 2 (deg)
+    period: 9.0,     // Primary swell period T1 (s)
+    slope: 0.070,    // La Jolla Shores beach slope tan(beta)
     wind: 0.46,      // Wind & capillary ripple intensity [0..1]
     sunElev: 22.0,   // Sun elevation (deg)
-    sunAzim: 106.0,  // Oblique Pacific afternoon sun (casts dramatic Scripps Pier shadows onto beach & surf!)
+    sunAzim: 106.0,  // Oblique Pacific afternoon sun
     timeScale: 1.0,
     paused: false
   };
 
-  // Expanded 2D Shallow-Water PDE Grid covering beach -> swash -> inside trough -> outer sandbar -> deep swell!
-  const NX = 152;
-  const NY = 104;
-  const X_MIN = -18.0; // Up dry beach toward La Jolla bluffs (m)
-  const X_MAX = 54.0;  // Seaward wave-maker boundary (m)
-  const Y_MIN = -46.0; // Right (North toward Black's Beach / Torrey Pines)
-  const Y_MAX = 58.0;  // Left (South past Scripps Pier toward La Jolla Cove!)
+  // 2D Shallow-Water PDE Grid
+  const NX = 148;
+  const NY = 100;
+  const X_MIN = -18.0;
+  const X_MAX = 54.0;
+  const Y_MIN = -46.0;
+  const Y_MAX = 58.0;
   const DX = (X_MAX - X_MIN) / (NX - 1);
   const DY = (Y_MAX - Y_MIN) / (NY - 1);
 
   // Ellen Browning Scripps Memorial Pier (on the LEFT of camera view: +y side!)
   const PIER_Y = 14.0;
-  const PIER_HALF_W = 3.4;   // 6.8 m total concrete deck width (matches ~22 ft real Scripps Pier!)
+  const PIER_HALF_W = 3.4;
   const PILING_Y1 = PIER_Y - 2.45;
   const PILING_Y2 = PIER_Y + 2.45;
-  const PILING_R = 0.44;     // Concrete cylindrical column radius (m)
+  const PILING_R = 0.44;
   const BENT_START_X = -10.5;
   const BENT_SPACING = 6.8;
-  const BENT_COUNT = 14;     // Runs from x = -10.5m (beach) straight out to x = +77.9m (beyond outer break!)
-  const PIER_DECK_Z = 5.65;  // Deck height above mean sea level (m)
+  const BENT_COUNT = 14;
+  const PIER_DECK_Z = 5.65;
 
   const pilings = [];
   for (let b = 0; b < BENT_COUNT; b++) {
     const bx = BENT_START_X + b * BENT_SPACING;
-    pilings.push({ x: bx, y: PILING_Y1, r: PILING_R });
-    pilings.push({ x: bx, y: PILING_Y2, r: PILING_R });
+    pilings.push({ x: bx, y: PILING_Y1, r: PILING_R, splash: 0.0, splashVel: 0.0, splashDirX: 1.0, splashDirY: 0.0, baseZ: 0.0, phase: b * 1.7 });
+    pilings.push({ x: bx, y: PILING_Y2, r: PILING_R, splash: 0.0, splashVel: 0.0, splashDirX: 1.0, splashDirY: 0.0, baseZ: 0.0, phase: b * 1.7 + 2.3 });
   }
 
   // =========================================================================
-  // 2. LA JOLLA SHORES BATHYMETRY + TORREY PINES BLUFFS + POINT LA JOLLA
-  //    (Mirrored identically in GLSL!)
+  // 2. LA JOLLA SHORES BATHYMETRY (Mirrored identically in GLSL!)
   // =========================================================================
   function seabed(x, y, slope) {
-    // Organic La Jolla shoreline cusps
     const cusp1 = 0.08 * Math.cos(0.11 * y + 0.4) * Math.exp(-((x + 1.0) * (x + 1.0)) / 95.0);
     const cusp2 = 0.05 * Math.sin(0.20 * y - 0.9) * Math.exp(-((x - 14.0) * (x - 14.0)) / 110.0);
-
-    // Prominent Scripps Outer Sandbar (x ~ 24-28m) + subtle inner bar:
-    // Forces waves (and constructive interference wedges!) to jack up, curl & CRASH WELL OFFSHORE before the beach!
     const barCenter = 25.5 + 3.2 * Math.sin(0.062 * y + 0.25);
     const barDiff = x - barCenter;
     const outerBar = 0.62 * Math.exp(-(barDiff * barDiff) / 54.0);
-
-    // Subtle deeper trough inside the outer bar (x ~ 13m) so crashing bores travel & reform cleanly!
     const troughDiff = x - 13.5;
     const innerTrough = -0.18 * Math.exp(-(troughDiff * troughDiff) / 36.0);
 
     let base;
     if (x <= 0.0) {
-      // Gentle La Jolla Shores foreshore rising smoothly into dry beach
       const ux = -x;
       base = ux * slope * (1.0 + 0.30 * Math.tanh(ux / 6.8)) + 0.013 * Math.max(0.0, ux - 6.5) * Math.max(0.0, ux - 6.5);
     } else {
-      // Equilibrium seabed profile with outer shelf deepening cleanly at wave maker
       base = -(slope * x) / (1.0 + 0.0085 * x);
       if (x > 30.0) {
         const ox = x - 30.0;
@@ -340,7 +331,172 @@
   }
 
   // =========================================================================
-  // 3. REAL-TIME 2D SAINT-VENANT SHALLOW WATER + PILING COLLISION PDE SOLVER
+  // 3. TRUE 3D PARAMETRIC HOLLOW BARRELING WAVES + INTERFERENCE + SPLASH CURTAINS
+  //    Each wave crest physically rises, pitches past 90 deg, throws a solid-thickness
+  //    translucent emerald lip 2-3.5m forward, and FALLS ALL THE WAY DOWN into the trough!
+  //    Constructive cross-swell interference amplifies & peels barrels earlier offshore;
+  //    destructive interference nodes cancel wave height so those gaps stay smooth!
+  // =========================================================================
+  const MAX_BARRELS = 4;
+  const BARREL_NY = 96;        // Alongshore segments across [-46, +58]m
+  const BARREL_NS = 36;        // Cross-section spline points wrapping back -> crest -> falling lip -> hollow wall -> trough!
+  const SPLASH_NV = 11;        // Vertical segments of the 3D jagged liquid splash curtain!
+
+  const barrelWaves = [];
+  let nextBarrelId = 0;
+
+  function getSwellAngles() {
+    const halfRad = (params.crossDeg * 0.5) * (Math.PI / 180.0);
+    return { ang1: halfRad + 0.05, ang2: -halfRad + 0.05 };
+  }
+
+  function getIribarren() {
+    const L0 = (G * params.period * params.period) / (2.0 * Math.PI);
+    return params.slope / Math.sqrt(Math.max(0.25, Math.hypot(params.H1, params.H2)) / L0);
+  }
+
+  // Evaluate exact cross-swell interference envelope along a wave front at (x, y, t)
+  // Returns { height, phaseShift, constructiveFactor }
+  function evalInterferenceAt(x, y, t, waveSeed) {
+    const { ang1, ang2 } = getSwellAngles();
+    const T1 = params.period;
+    const T2 = T1 * 0.74;
+    const w1 = (2.0 * Math.PI) / T1;
+    const w2 = (2.0 * Math.PI) / T2;
+    const k1 = (w1 * w1) / G;
+    const k2 = (w2 * w2) / G;
+
+    // Cross-swell phase difference deltaPhi(x, y, t) between Swell 1 and Swell 2!
+    const dPhi = (k2 * Math.sin(ang2) - k1 * Math.sin(ang1)) * y
+               + (k2 * Math.cos(ang2) - k1 * Math.cos(ang1)) * x * 0.55
+               + (w2 - w1) * t + waveSeed * 1.7;
+
+    // Superposition magnitude of two interfering waves: sqrt(H1^2 + H2^2 + 2*H1*H2*cos(dPhi))
+    const H1 = params.H1;
+    const H2 = params.H2;
+    const cosD = Math.cos(dPhi);
+    const superposed = Math.sqrt(Math.max(0.04, H1 * H1 + H2 * H2 + 2.0 * H1 * H2 * cosD));
+
+    // Gentle organic shoaling modulation from Scripps outer sandbar depth
+    const barCenter = 25.5 + 3.2 * Math.sin(0.062 * y + 0.25);
+    const barBoost = 1.0 + 0.26 * Math.exp(-Math.pow((x - barCenter) / 8.5, 2.0));
+
+    // Constructive peaks are taller AND travel slightly faster (nonlinear c = sqrt(g(h+eta)) -> A-frame wedges!)
+    const constructive = (cosD + 1.0) * 0.5; // 0 = destructive node, 1 = constructive peak!
+    const height = superposed * barBoost * 1.05;
+
+    // Slight oblique peel angle along La Jolla beach + A-frame peak bending!
+    const xBend = -Math.sin(ang1) * (y - 6.0) * 0.34 - constructive * H2 * 1.35;
+
+    return { height, constructive, xBend, cosD };
+  }
+
+  function createBarrelWave(initialX) {
+    return {
+      id: nextBarrelId++,
+      xCenter: initialX, // Seaward-to-shoreward position of wave front centerline
+      seed: nextBarrelId * 2.13,
+      active: true,
+      injectedBore: new Float32Array(BARREL_NY) // Tracks bore injection into 2D PDE per y-slice
+    };
+  }
+
+  // Initialize 4 staggered wave trains spaced smoothly across the surf zone!
+  for (let w = 0; w < MAX_BARRELS; w++) {
+    barrelWaves.push(createBarrelWave(8.0 + w * 14.5));
+  }
+
+  // Catmull-Rom spline evaluator for the 10-point true overturning barrel cross-section!
+  // Guarantees a C1-smooth hollow barrel where the top lip pitches past vertical & FALLS ALL THE WAY DOWN!
+  const ctrlX = new Float32Array(10);
+  const ctrlZ = new Float32Array(10);
+
+  function buildBarrelControlPoints(H, curl, fall, rollCollapse) {
+    // H = local wave height (1.2m .. 3.2m)
+    // curl in [0..1] = horizontal forward pitch opening the hollow tunnel
+    // fall in [0..1.05] = parabolic gravity drop of the lip tip ALL THE WAY DOWN to the water surface!
+    // rollCollapse in [0..1] = post-impact collapse into churning whitewater roller
+    const effH = H * (1.0 - 0.38 * rollCollapse);
+    const c = curl * (1.0 - 0.55 * rollCollapse);
+    const f = fall * (1.0 - 0.25 * rollCollapse);
+
+    // P0: Shoreward trough toe (blends flat into ocean ahead of wave)
+    ctrlX[0] = -3.45 * H;
+    ctrlZ[0] = 0.0;
+
+    // P1: Trough draw-down / suction floor right under the falling lip!
+    ctrlX[1] = -1.75 * H;
+    ctrlZ[1] = -0.16 * effH * c;
+
+    // P2: Deeply concave inner back wall of the hollow barrel!
+    ctrlX[2] = (-0.52 + 0.58 * c) * H;
+    ctrlZ[2] = 0.44 * effH;
+
+    // P3: High arched inner ceiling of the hollow barrel tunnel!
+    ctrlX[3] = (-0.42 - 0.88 * c) * H;
+    ctrlZ[3] = (0.94 + 0.14 * c) * effH;
+
+    // P4: Underside of the overhanging falling lip (arches forward & plunges downward!)
+    ctrlX[4] = (-0.30 - 1.36 * c) * H;
+    ctrlZ[4] = (0.94 - 0.52 * f) * effH;
+
+    // P5: THE PLUNGING LIP TIP! Literally falls over the top past 90 deg and SLAMS into Z = 0!
+    ctrlX[5] = (-0.24 - 1.72 * c) * H;
+    ctrlZ[5] = (1.00 - 1.05 * f) * effH;
+
+    // P6: Outer sunlit top arch of the falling lip (real ~0.35m-0.55m solid water thickness!)
+    ctrlX[6] = (-0.10 - 1.18 * c) * H;
+    ctrlZ[6] = (1.12 - 0.32 * f) * effH;
+
+    // P7: Upper sunlit back shoulder of the wave crest
+    ctrlX[7] = (0.42 - 0.22 * c) * H;
+    ctrlZ[7] = 0.96 * effH;
+
+    // P8: Mid seaward back slope
+    ctrlX[8] = 1.65 * H;
+    ctrlZ[8] = 0.34 * effH;
+
+    // P9: Seaward toe (blends smoothly back into ocean surface)
+    ctrlX[9] = 3.55 * H;
+    ctrlZ[9] = 0.0;
+  }
+
+  function evalCatmullRom(arr, tNorm) {
+    const segs = 9;
+    const f = Math.max(0.0, Math.min(segs - 0.0001, tNorm * segs));
+    const i1 = f | 0;
+    const t = f - i1;
+    const i0 = Math.max(0, i1 - 1);
+    const i2 = Math.min(segs, i1 + 1);
+    const i3 = Math.min(segs, i1 + 2);
+
+    const p0 = arr[i0], p1 = arr[i1], p2 = arr[i2], p3 = arr[i3];
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return 0.5 * (
+      (2.0 * p1) +
+      (-p0 + p2) * t +
+      (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 +
+      (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+    );
+  }
+
+  // Pre-allocate dynamic 3D vertex buffers for ALL 4 Barreling Waves + ALL 4 3D Liquid Splash Curtains!
+  // Barrel vertex layout: pos(3), norm(3), uv(s, y, curl, lipFoam) -> 10 floats per vertex
+  const BARREL_STRIDE = 10;
+  const BARREL_VERTS_PER_WAVE = BARREL_NY * BARREL_NS;
+  const barrelVertData = new Float32Array(MAX_BARRELS * BARREL_VERTS_PER_WAVE * BARREL_STRIDE);
+
+  // Splash Curtain vertex layout: pos(3), norm(3), data(u, v, intensity, age) -> 10 floats per vertex
+  const SPLASH_STRIDE = 10;
+  const SPLASH_VERTS_PER_WAVE = BARREL_NY * SPLASH_NV;
+  const splashVertData = new Float32Array(MAX_BARRELS * SPLASH_VERTS_PER_WAVE * SPLASH_STRIDE);
+
+  // Also store a smooth depression mask on the 2D PDE grid so the flat ocean drops slightly under hollow barrels!
+  const barrelHollowMask = new Float32Array(NX * NY);
+
+  // =========================================================================
+  // 4. REAL-TIME 2D SAINT-VENANT SHALLOW WATER + PILING COLLISION PDE SOLVER
   // =========================================================================
   const N = NX * NY;
   const zb = new Float32Array(N);
@@ -353,9 +509,6 @@
 
   const uVel = new Float32Array(N);
   const vVel = new Float32Array(N);
-  const curlField = new Float32Array(N);
-  const curlPrev = new Float32Array(N);
-  const curlSmooth = new Float32Array(N);
   let foamThick = new Float32Array(N);
   let foamThickNext = new Float32Array(N);
   let foamLace = new Float32Array(N);
@@ -364,44 +517,31 @@
   let rippleAg = new Float32Array(N);
   let rippleAgNext = new Float32Array(N);
 
-  // Precomputed piling proximity mask per PDE cell (instant O(1) lookup every substep!)
-  const pilMask = new Float32Array(N); // >0 near piling [0..1], >0.75 inside solid core
-  const pilNx = new Float32Array(N);   // outward unit normal X from piling center
-  const pilNy = new Float32Array(N);   // outward unit normal Y from piling center
-  const pilIdxArr = new Int16Array(N); // index of nearest piling (-1 if none)
-  const pierImpactArr = new Float32Array(N); // pre-reflection wave-on-piling impact speed (m/s)
-
-  const PIL_INTERACT_R = PILING_R + 1.45;
+  // Precomputed piling proximity mask per PDE cell
+  const pilMask = new Float32Array(N);
+  const pilNx = new Float32Array(N);
+  const pilNy = new Float32Array(N);
+  const PIL_INTERACT_R = PILING_R + 1.35;
   for (let j = 0; j < NY; j++) {
     const y = Y_MIN + j * DY;
     for (let i = 0; i < NX; i++) {
       const x = X_MIN + i * DX;
       const idx = j * NX + i;
-      pilIdxArr[idx] = -1;
       let bestDist = 999.0;
       let bestK = -1;
       for (let k = 0; k < pilings.length; k++) {
-        const dxp = x - pilings[k].x;
-        const dyp = y - pilings[k].y;
-        const d = Math.hypot(dxp, dyp);
-        if (d < bestDist) {
-          bestDist = d;
-          bestK = k;
-        }
+        const d = Math.hypot(x - pilings[k].x, y - pilings[k].y);
+        if (d < bestDist) { bestDist = d; bestK = k; }
       }
       if (bestK >= 0 && bestDist < PIL_INTERACT_R) {
-        const dxp = x - pilings[bestK].x;
-        const dyp = y - pilings[bestK].y;
         const invD = 1.0 / Math.max(0.05, bestDist);
-        pilNx[idx] = dxp * invD;
-        pilNy[idx] = dyp * invD;
+        pilNx[idx] = (x - pilings[bestK].x) * invD;
+        pilNy[idx] = (y - pilings[bestK].y) * invD;
         pilMask[idx] = Math.max(0.0, Math.min(1.0, (PIL_INTERACT_R - bestDist) / (PIL_INTERACT_R - PILING_R * 0.75)));
-        pilIdxArr[idx] = bestK;
       }
     }
   }
 
-  // Scratch flux arrays
   const fxH = new Float32Array((NX - 1) * NY);
   const fxQx = new Float32Array((NX - 1) * NY);
   const fxQy = new Float32Array((NX - 1) * NY);
@@ -419,6 +559,7 @@
 
   let simTime = 0.0;
   let lastPeakPierImpact = 0.0;
+  let lastMaxBarrelHeight = 0.0;
 
   function rebuildBathymetry(resetWater) {
     for (let j = 0; j < NY; j++) {
@@ -433,8 +574,6 @@
           h[idx] = Math.max(0.0, -newZb);
           qx[idx] = 0.0;
           qy[idx] = 0.0;
-          curlField[idx] = 0.0;
-          curlPrev[idx] = 0.0;
           foamThick[idx] = 0.0;
           foamLace[idx] = 0.0;
           wetness[idx] = h[idx] > 0.002 ? 1.0 : Math.max(0.0, 1.0 - Math.max(0, -x) / 5.5);
@@ -447,21 +586,12 @@
     }
   }
 
-  // Dual Cross-Swell Wave Maker: generates genuine Constructive & Destructive Interference!
-  function getSwellAngles() {
-    const halfRad = (params.crossDeg * 0.5) * (Math.PI / 180.0);
-    // Slight natural bias so primary WNW swell peels cleanly past Scripps Pier
-    return { ang1: halfRad + 0.04, ang2: -halfRad + 0.04 };
-  }
-
   function incomingWave(x, y, t) {
     const T1 = params.period;
-    const T2 = T1 * 0.76; // Distinct period so constructive/destructive peaks sweep organically across the surf zone!
+    const T2 = T1 * 0.74;
     const omega1 = (2.0 * Math.PI) / T1;
     const omega2 = (2.0 * Math.PI) / T2;
     const hRef = Math.max(2.6, -seabed(X_MAX, 0.0, params.slope));
-
-    // Fenton-McKee intermediate-water dispersion
     const kh1g = (omega1 * omega1 * hRef) / G;
     const k1 = Math.sqrt(kh1g * kh1g + kh1g) / hRef;
     const kh2g = (omega2 * omega2 * hRef) / G;
@@ -469,137 +599,428 @@
 
     const { ang1, ang2 } = getSwellAngles();
 
-    // Swell 1 (Primary WNW groundswell with realistic wave-set group envelope)
-    const setEnv1 = 0.84 + 0.24 * Math.sin(0.19 * omega1 * t + 0.018 * x + 0.014 * y);
-    const a1 = 0.36 * params.H1 * setEnv1;
+    const a1 = 0.34 * params.H1;
     const ph1 = k1 * (Math.cos(ang1) * x + Math.sin(ang1) * y) + omega1 * t;
-    const w1 = a1 * (Math.cos(ph1) + 0.26 * Math.min(0.95, k1 * a1) * Math.cos(2.0 * ph1));
+    const w1 = a1 * (Math.cos(ph1) + 0.24 * Math.min(0.9, k1 * a1) * Math.cos(2.0 * ph1));
 
-    // Swell 2 (Secondary SW cross-swell -> superposes with Swell 1 for constructive peaks & destructive nodes!)
-    const setEnv2 = 0.86 + 0.22 * Math.cos(0.16 * omega2 * t - 0.020 * y + 0.8);
-    const a2 = 0.36 * params.H2 * setEnv2;
+    const a2 = 0.34 * params.H2;
     const ph2 = k2 * (Math.cos(ang2) * x + Math.sin(ang2) * y) + omega2 * t + 1.15;
-    const w2 = a2 * (Math.cos(ph2) + 0.22 * Math.min(0.90, k2 * a2) * Math.cos(2.0 * ph2));
+    const w2 = a2 * (Math.cos(ph2) + 0.20 * Math.min(0.85, k2 * a2) * Math.cos(2.0 * ph2));
 
-    // Weak 3rd cross-chop + subtle infragravity beat
-    const a3 = 0.06 * (params.H1 + params.H2) * (0.4 + 0.6 * params.wind);
-    const ph3 = k2 * 1.42 * (0.94 * x - 0.34 * y) + omega2 * 1.24 * t + 2.3;
-    const ig = 0.032 * (params.H1 + 0.5 * params.H2) * Math.sin(0.17 * omega1 * t + 0.025 * y);
-
-    const eta = w1 + w2 + a3 * Math.cos(ph3) + ig;
-    // Directional velocity components (negative x = shoreward)
+    const eta = w1 + w2;
     const c0 = Math.sqrt(G * hRef);
-    const uIn = -(c0 / hRef) * (w1 * Math.cos(ang1) + w2 * Math.cos(ang2) + a3 * Math.cos(ph3) * 0.94 + ig);
-    const vIn = -(c0 / hRef) * (w1 * Math.sin(ang1) + w2 * Math.sin(ang2) - a3 * Math.cos(ph3) * 0.34);
+    const uIn = -(c0 / hRef) * (w1 * Math.cos(ang1) + w2 * Math.cos(ang2));
+    const vIn = -(c0 / hRef) * (w1 * Math.sin(ang1) + w2 * Math.sin(ang2));
     return { eta, uIn, vIn };
   }
 
   // =========================================================================
-  // 4. HIGH-CAPACITY 3D BALLISTIC SPRAY, PLUNGING SPLASH & PIER IMPACT MIST
+  // 5. VELOCITY-STRETCHED LIQUID SPRAY STREAKS & BACKLIT BARREL SPIT MIST
+  //    (Complements our 3D Sculpted Splash Curtains & Pier Splash Crowns!)
   // =========================================================================
-  const MAX_PARTICLES = 4500;
-  const pPos = new Float32Array(MAX_PARTICLES * 3);
-  const pVel = new Float32Array(MAX_PARTICLES * 3);
-  const pLife = new Float32Array(MAX_PARTICLES);
-  const pMaxLife = new Float32Array(MAX_PARTICLES);
-  const pSize = new Float32Array(MAX_PARTICLES);
-  const pKind = new Float32Array(MAX_PARTICLES); // 0 = crisp splash droplet, 1 = billowing white mist
+  const MAX_STREAKS = 2600;
+  const pPos = new Float32Array(MAX_STREAKS * 3);
+  const pVel = new Float32Array(MAX_STREAKS * 3);
+  const pLife = new Float32Array(MAX_STREAKS);
+  const pMaxLife = new Float32Array(MAX_STREAKS);
+  const pWidth = new Float32Array(MAX_STREAKS);
+  const pKind = new Float32Array(MAX_STREAKS); // 0 = velocity-stretched liquid streak, 1 = soft barrel spit mist
   let pCursor = 0;
 
-  function spawnParticle(x, y, z, vx, vy, vz, size, maxLife, kind) {
+  function spawnStreak(x, y, z, vx, vy, vz, width, maxLife, kind) {
     const idx = pCursor;
-    pCursor = (pCursor + 1) % MAX_PARTICLES;
+    pCursor = (pCursor + 1) % MAX_STREAKS;
     const i3 = idx * 3;
-    pPos[i3] = x;
-    pPos[i3 + 1] = y;
-    pPos[i3 + 2] = z;
-    pVel[i3] = vx;
-    pVel[i3 + 1] = vy;
-    pVel[i3 + 2] = vz;
+    pPos[i3] = x; pPos[i3 + 1] = y; pPos[i3 + 2] = z;
+    pVel[i3] = vx; pVel[i3 + 1] = vy; pVel[i3 + 2] = vz;
     pLife[idx] = 0.001;
     pMaxLife[idx] = maxLife;
-    pSize[idx] = size;
+    pWidth[idx] = width;
     pKind[idx] = kind;
   }
 
-  function spawnSplashBurst(x, y, z, baseVx, baseVy, strength, count, isPier) {
-    for (let k = 0; k < count; k++) {
-      const isMist = Math.random() < (isPier ? 0.36 : 0.42) ? 1.0 : 0.0;
-      const spreadAngle = Math.random() * Math.PI * 2.0;
-      const radial = (0.6 + Math.random() * 1.9) * strength;
-      const jitterX = (Math.random() - 0.5) * 0.45;
-      const jitterY = (Math.random() - 0.5) * 0.45;
-
-      if (isMist > 0.5) {
-        spawnParticle(
-          x + jitterX, y + jitterY, z + 0.10 + Math.random() * 0.25,
-          baseVx * 0.35 + Math.cos(spreadAngle) * radial * 0.55,
-          baseVy * 0.35 + Math.sin(spreadAngle) * radial * 0.55,
-          (isPier ? 2.2 : 1.1) + Math.random() * (isPier ? 3.2 : 2.1) * strength,
-          0.55 + Math.random() * 1.05,
-          0.95 + Math.random() * 1.15,
-          1.0
-        );
-      } else {
-        spawnParticle(
-          x + jitterX, y + jitterY, z + Math.random() * 0.18,
-          baseVx * 0.55 + Math.cos(spreadAngle) * radial,
-          baseVy * 0.55 + Math.sin(spreadAngle) * radial,
-          (isPier ? 3.0 : 1.9) + Math.random() * (isPier ? 4.4 : 3.2) * strength,
-          0.11 + Math.random() * 0.21,
-          0.55 + Math.random() * 0.85,
-          0.0
-        );
-      }
-    }
-  }
-
-  function updateParticles(dt) {
-    // Classic La Jolla afternoon breeze gently feathering spray off breaking crests
-    const windOffshore = 1.4 + params.wind * 3.8;
-    for (let i = 0; i < MAX_PARTICLES; i++) {
+  function updateStreaks(dt) {
+    const windOffshore = 1.6 + params.wind * 3.8;
+    for (let i = 0; i < MAX_STREAKS; i++) {
       if (pLife[i] <= 0.0) continue;
       pLife[i] += dt;
-      if (pLife[i] >= pMaxLife[i]) {
-        pLife[i] = 0.0;
-        continue;
-      }
+      if (pLife[i] >= pMaxLife[i]) { pLife[i] = 0.0; continue; }
       const i3 = i * 3;
       const isMist = pKind[i] > 0.5;
-      const drag = isMist ? 1.55 : 0.32;
-      const grav = isMist ? 1.45 : G * 0.94;
+      const drag = isMist ? 1.8 : 0.25;
+      const grav = isMist ? 0.9 : G * 1.05;
 
       pVel[i3] += (windOffshore - pVel[i3]) * drag * dt;
-      pVel[i3 + 1] += (-0.35 * params.wind - pVel[i3 + 1]) * drag * dt;
+      pVel[i3 + 1] += (-0.3 * params.wind - pVel[i3 + 1]) * drag * dt;
       pVel[i3 + 2] -= grav * dt;
 
       pPos[i3] += pVel[i3] * dt;
       pPos[i3 + 1] += pVel[i3 + 1] * dt;
       pPos[i3 + 2] += pVel[i3 + 2] * dt;
 
-      if (pPos[i3 + 2] < -0.5) pLife[i] = 0.0;
+      if (pPos[i3 + 2] < -0.4) pLife[i] = 0.0;
     }
   }
 
   // =========================================================================
-  // 5. SHALLOW-WATER PDE STEP + INTERFERENCE BREAKING + PIER PILING IMPACTS
+  // 6. UPDATE 3D PARAMETRIC BARREL WAVES, SPLASH CURTAINS & PIER SPLASH CROWNS
   // =========================================================================
-  function getEffectiveH0() {
-    return Math.hypot(params.H1, params.H2);
+  // Helper: sample base ocean surface height eta_pde(x, y) safely
+  function samplePdeEta(x, y) {
+    const fi = Math.max(0, Math.min(NX - 1.001, (x - X_MIN) / DX));
+    const fj = Math.max(0, Math.min(NY - 1.001, (y - Y_MIN) / DY));
+    const i0 = fi | 0, j0 = fj | 0;
+    const fx = fi - i0, fy = fj - j0;
+    const b00 = j0 * NX + i0;
+    const e00 = zb[b00] + h[b00];
+    const e10 = zb[b00 + 1] + h[b00 + 1];
+    const e01 = zb[b00 + NX] + h[b00 + NX];
+    const e11 = zb[b00 + NX + 1] + h[b00 + NX + 1];
+    return (e00 * (1 - fx) + e10 * fx) * (1 - fy) + (e01 * (1 - fx) + e11 * fx) * fy;
   }
 
-  function getIribarren() {
-    const L0 = (G * params.period * params.period) / (2.0 * Math.PI);
-    return params.slope / Math.sqrt(Math.max(0.2, getEffectiveH0()) / L0);
+  // Store centerline barrel profile for the 2D oscilloscope!
+  const oscBarrelPts = [];
+
+  function updateBarrelWavesAndMeshes(dt, allowSpray) {
+    barrelHollowMask.fill(0.0);
+    oscBarrelPts.length = 0;
+
+    // Speed of shoreward wave progression over the Scripps outer sandbar
+    const waveSpeed = 4.6 + 0.35 * (params.period - 8.0);
+    const waveSpacing = Math.max(16.0, waveSpeed * params.period * 0.44);
+    const xi0 = getIribarren();
+    // Plunging/barreling propensity (strong for plunging waves 0.45..3.0, softer for spilling/surging)
+    const barrelFactor = Math.max(0.32, Math.min(1.18,
+      Math.min(1.0, (xi0 - 0.15) / 0.35) * (1.0 - 0.55 * Math.max(0.0, Math.min(1.0, (xi0 - 2.6) / 1.5)))
+    ));
+
+    let maxBH = 0.0;
+
+    // Advance wave centers & recycle smoothly once collapsed near shoreline
+    for (let w = 0; w < MAX_BARRELS; w++) {
+      const bw = barrelWaves[w];
+      bw.xCenter -= waveSpeed * dt;
+      if (bw.xCenter < 3.5) {
+        // Respawn cleanly offshore beyond the outer bar, spaced behind the farthest wave
+        let maxX = 48.0;
+        for (let k = 0; k < MAX_BARRELS; k++) {
+          if (k !== w && barrelWaves[k].xCenter > maxX) maxX = barrelWaves[k].xCenter;
+        }
+        bw.xCenter = Math.max(50.0, maxX + waveSpacing);
+        bw.seed = (nextBarrelId++) * 2.13;
+        bw.injectedBore.fill(0.0);
+      }
+    }
+
+    // Build exact 3D parametric geometry for all 4 barrel waves + their 3D liquid splash curtains!
+    const tmpX = new Float32Array(BARREL_NY * BARREL_NS);
+    const tmpY = new Float32Array(BARREL_NY * BARREL_NS);
+    const tmpZ = new Float32Array(BARREL_NY * BARREL_NS);
+    const tmpCurl = new Float32Array(BARREL_NY);
+    const tmpFall = new Float32Array(BARREL_NY);
+    const tmpLipFoam = new Float32Array(BARREL_NY);
+    const tmpH = new Float32Array(BARREL_NY);
+
+    for (let w = 0; w < MAX_BARRELS; w++) {
+      const bw = barrelWaves[w];
+      const waveVertBase = w * BARREL_VERTS_PER_WAVE * BARREL_STRIDE;
+      const splashVertBase = w * SPLASH_VERTS_PER_WAVE * SPLASH_STRIDE;
+
+      for (let j = 0; j < BARREL_NY; j++) {
+        const vFrac = j / (BARREL_NY - 1);
+        const y = Y_MIN + 1.0 + vFrac * (Y_MAX - Y_MIN - 2.0);
+        // Smooth edge taper near alongshore domain boundaries
+        const yEdgeFade = Math.min(1.0, Math.min(vFrac / 0.08, (1.0 - vFrac) / 0.08));
+
+        const interf = evalInterferenceAt(bw.xCenter, y, simTime, bw.seed);
+        const xLocal = bw.xCenter + interf.xBend;
+
+        // Cross-shore lifecycle of a breaking barrel over the Scripps outer sandbar:
+        // Enters offshore (x=48m -> 34m): grows smoothly as shoaling swell
+        // Outer bar breaking zone (x=33m -> 15m): JACKS UP, CURLS PAST 90 DEG, LIP FALLS ALL THE WAY INTO WATER!
+        // Inside surf zone (x=15m -> 6m): collapses into churning whitewater bore & injects into 2D swash PDE!
+        const entryFade = Math.max(0.0, Math.min(1.0, (50.0 - xLocal) / 14.0));
+        const exitFade = Math.max(0.0, Math.min(1.0, (xLocal - 4.5) / 7.5));
+        const lifeMask = entryFade * exitFade * yEdgeFade;
+
+        // Constructive interference peaks break EARLIER (further offshore by up to +8m!) and MUCH BIGGER!
+        // Destructive interference nodes have low height -> DO NOT barrel offshore!
+        const breakStartX = 27.5 + interf.constructive * 7.5 + (interf.height - 1.4) * 3.5;
+        const breakProgress = Math.max(0.0, Math.min(1.35, (breakStartX - xLocal) / 14.5));
+
+        // Destructive node suppression: if local superposed height < 0.72m, it won't throw a hollow barrel!
+        const ampBreakMask = Math.max(0.0, Math.min(1.0, (interf.height - 0.58) / 0.65));
+
+        // Barrel height scales cleanly with superposed interference amplitude
+        const H = Math.max(0.0, interf.height * 1.12 * lifeMask);
+        if (H > maxBH && breakProgress > 0.15 && breakProgress < 0.95) maxBH = H;
+
+        // Phase curves for TRUE HOLLOW BARREL:
+        // 1. curl ramps quickly from 0 -> 1 as wave jacks up on outer bar
+        const curl = Math.max(0.0, Math.min(1.0, (breakProgress - 0.04) / 0.36)) * ampBreakMask * barrelFactor;
+        // 2. fall ramps from 0 -> 1.05 right after curl opens so the overhanging lip FALLS ALL THE WAY DOWN into the trough!
+        const fall = Math.max(0.0, Math.min(1.06, Math.pow(Math.max(0.0, (breakProgress - 0.16) / 0.44), 1.35))) * ampBreakMask * barrelFactor;
+        // 3. rollCollapse kicks in after lip impacts water (breakProgress > 0.72)
+        const rollCollapse = Math.max(0.0, Math.min(1.0, (breakProgress - 0.72) / 0.48)) * ampBreakMask;
+
+        tmpCurl[j] = curl;
+        tmpFall[j] = fall;
+        tmpH[j] = H;
+        tmpLipFoam[j] = Math.max(0.0, Math.min(1.0, (fall - 0.35) * 1.6 + rollCollapse * 0.9));
+
+        buildBarrelControlPoints(Math.max(0.02, H), curl, fall, rollCollapse);
+
+        // Anchor smoothly onto ambient water surface level (clamped near mean sea level so barrel rises cleanly above ocean)
+        const baseZ = Math.max(-0.25, Math.min(0.35, samplePdeEta(xLocal, y) * 0.25));
+
+        // Evaluate 36 cross-section spline vertices!
+        for (let sIdx = 0; sIdx < BARREL_NS; sIdx++) {
+          const s = sIdx / (BARREL_NS - 1);
+          const lx = evalCatmullRom(ctrlX, s);
+          const lz = evalCatmullRom(ctrlZ, s);
+          const wx = xLocal + lx;
+          const wz = baseZ + lz * lifeMask;
+
+          const pIdx = j * BARREL_NS + sIdx;
+          tmpX[pIdx] = wx;
+          tmpY[pIdx] = y;
+          tmpZ[pIdx] = wz;
+
+          if (j === (BARREL_NY >> 1) && H > 0.45 && xLocal > 6.0 && xLocal < 46.0) {
+            oscBarrelPts.push({ x: wx, z: wz, isLip: s > 0.42 && s < 0.64, isFoam: tmpLipFoam[j] > 0.45 });
+          }
+        }
+
+        // --- Mark hollow barrel footprint so the underlying ocean plane drops cleanly beneath the hollow cavity! ---
+        if (H > 0.35 && curl > 0.15) {
+          const iMin = Math.max(1, Math.floor((xLocal - 2.6 * H - X_MIN) / DX));
+          const iMax = Math.min(NX - 2, Math.ceil((xLocal + 1.4 * H - X_MIN) / DX));
+          const jPde = Math.max(1, Math.min(NY - 2, Math.round((y - Y_MIN) / DY)));
+          for (let ii = iMin; ii <= iMax; ii++) {
+            const xx = X_MIN + ii * DX;
+            const dNorm = Math.abs(xx - (xLocal - 0.8 * H)) / Math.max(1.0, 2.0 * H);
+            if (dNorm < 1.0) {
+              const m = (1.0 - dNorm * dNorm) * curl * lifeMask;
+              const pdeIdx = jPde * NX + ii;
+              if (m > barrelHollowMask[pdeIdx]) barrelHollowMask[pdeIdx] = m;
+            }
+          }
+        }
+
+        // --- Physically couple collapsing barrel into the 2D Shallow-Water PDE + Foam + Ripples! ---
+        const tipX = xLocal + ctrlX[5];
+        const impactActive = fall > 0.56 && lifeMask > 0.25 && H > 0.65;
+        if (impactActive) {
+          const iImp = Math.max(2, Math.min(NX - 3, Math.round((tipX - X_MIN) / DX)));
+          const jImp = Math.max(2, Math.min(NY - 3, Math.round((y - Y_MIN) / DY)));
+          const cIdx = jImp * NX + iImp;
+
+          // Inject churning whitewater roller foam & outward impact ripples right along the plunging lip impact line!
+          const impStrength = Math.min(1.0, (fall - 0.54) * 2.4) * (1.0 - 0.65 * rollCollapse) * lifeMask;
+          foamThick[cIdx] = Math.min(1.3, foamThick[cIdx] + dt * 3.8 * impStrength);
+          foamThick[cIdx - 1] = Math.min(1.3, foamThick[cIdx - 1] + dt * 2.6 * impStrength);
+          rippleAg[cIdx] = Math.min(1.4, rippleAg[cIdx] + dt * 4.5 * impStrength);
+
+          // Inject real onshore bore momentum & water pulse into 2D Shallow-Water PDE so the broken wave rushes ashore!
+          if (bw.injectedBore[j] < 1.0 && xLocal < 24.0) {
+            const inj = Math.min(1.0 - bw.injectedBore[j], dt * 1.8);
+            bw.injectedBore[j] += inj;
+            const boreDepthAdd = 0.24 * H * inj;
+            h[cIdx] += boreDepthAdd;
+            qx[cIdx] -= (1.8 + 1.15 * H) * Math.max(0.25, h[cIdx]) * inj;
+          }
+
+          // Check if the breaking barrel is hitting a Scripps Pier piling -> MASSIVE 3D PIER SPLASH CROWN!
+          if (Math.abs(y - PIER_Y) < 4.2) {
+            for (let pk = 0; pk < pilings.length; pk++) {
+              const pObj = pilings[pk];
+              if (Math.abs(pObj.x - tipX) < 2.2 && Math.abs(pObj.y - y) < 1.6) {
+                const boost = Math.min(1.35, 0.75 + H * 0.42);
+                if (boost > pObj.splash) {
+                  pObj.splash = boost;
+                  pObj.splashVel = 2.8 + H * 1.4;
+                  pObj.baseZ = baseZ;
+                }
+              }
+            }
+          }
+
+          // Spawn velocity-stretched liquid streaks & backlit "barrel spit" mist along the crashing lip!
+          if (allowSpray && Math.random() < 0.24 * impStrength * (dt / 0.016)) {
+            const mistKind = Math.random() < 0.35 ? 1.0 : 0.0;
+            spawnStreak(
+              tipX + (Math.random() - 0.5) * 0.6,
+              y + (Math.random() - 0.5) * 0.8,
+              baseZ + 0.15 + Math.random() * 0.35,
+              -3.2 - Math.random() * 2.6 * H,
+              (Math.random() - 0.5) * 2.4,
+              2.6 + Math.random() * 3.6 * H,
+              mistKind > 0.5 ? (0.65 + Math.random() * 0.8) : (0.06 + Math.random() * 0.09),
+              mistKind > 0.5 ? (0.85 + Math.random() * 0.9) : (0.50 + Math.random() * 0.65),
+              mistKind
+            );
+          }
+        }
+
+        // --- Build 3D Dynamic Sculpted Liquid Splash Curtain Mesh right along the Lip Impact Line! ---
+        // Erupts upward & forward in jagged serrated liquid ribbons & sheets (real splashes, NOT dots!)
+        const splashLife = Math.max(0.0, Math.min(1.0, (fall - 0.48) / 0.32)) * (1.0 - 0.55 * rollCollapse) * lifeMask;
+        const splashH = (H * 0.94 + 0.30) * splashLife;
+
+        // Multi-harmonic serrated splash fingers along Y (makes jagged organic erupting water plumes!)
+        const finger = 0.68
+          + 0.26 * Math.sin(y * 1.45 + bw.seed * 3.1 + simTime * 4.5)
+          + 0.18 * Math.cos(y * 3.10 - bw.seed * 1.9 + simTime * 6.8)
+          + 0.14 * Math.sin(y * 5.80 + simTime * 9.2);
+
+        const plumeH = Math.max(0.0, splashH * finger);
+        const forwardArc = (1.2 + 0.85 * H) * splashLife;
+
+        for (let v = 0; v < SPLASH_NV; v++) {
+          const vf = v / (SPLASH_NV - 1); // 0 = water surface base, 1 = flying top spray edge!
+          // Ballistic splash sheet curve: shoots sharply UP then arcs forward shoreward (-x)
+          const sx = tipX - forwardArc * Math.pow(vf, 1.35) + 0.25 * Math.sin(vf * Math.PI) * Math.cos(y * 2.2 + simTime * 5.0);
+          const sy = y + 0.18 * vf * Math.sin(y * 1.9 + simTime * 4.0);
+          const sz = (plumeH > 0.04)
+            ? (baseZ - 0.05 + plumeH * Math.sin(vf * Math.PI * 0.68) * (1.0 + 0.15 * vf))
+            : (baseZ - 0.6);
+
+          // Outward splash sheet normal (faces shoreward & slightly up for crisp sunlit liquid shading)
+          const nx = -0.82, ny = 0.0, nz = 0.57;
+
+          const dst = splashVertBase + (j * SPLASH_NV + v) * SPLASH_STRIDE;
+          splashVertData[dst]     = sx;
+          splashVertData[dst + 1] = sy;
+          splashVertData[dst + 2] = sz;
+          splashVertData[dst + 3] = nx;
+          splashVertData[dst + 4] = ny;
+          splashVertData[dst + 5] = nz;
+          splashVertData[dst + 6] = y * 0.35 + bw.seed; // continuous alongshore texture coord
+          splashVertData[dst + 7] = vf;                 // vertical liquid erosion coord [0..1]
+          splashVertData[dst + 8] = splashLife;         // intensity
+          splashVertData[dst + 9] = rollCollapse;       // age
+        }
+      }
+
+      // Compute exact smooth 3D surface normals for the parametric barrel shell via finite differences!
+      for (let j = 0; j < BARREL_NY; j++) {
+        const j0 = Math.max(0, j - 1);
+        const j1 = Math.min(BARREL_NY - 1, j + 1);
+        for (let sIdx = 0; sIdx < BARREL_NS; sIdx++) {
+          const s0 = Math.max(0, sIdx - 1);
+          const s1 = Math.min(BARREL_NS - 1, sIdx + 1);
+
+          const idxC = j * BARREL_NS + sIdx;
+          const iS0 = j * BARREL_NS + s0;
+          const iS1 = j * BARREL_NS + s1;
+          const iY0 = j0 * BARREL_NS + sIdx;
+          const iY1 = j1 * BARREL_NS + sIdx;
+
+          // dP/ds (points from shoreward toe -> up inner wall -> lip -> crest -> seaward toe)
+          const tsx = tmpX[iS1] - tmpX[iS0];
+          const tsy = tmpY[iS1] - tmpY[iS0];
+          const tsz = tmpZ[iS1] - tmpZ[iS0];
+
+          // dP/dy (points along +y)
+          const tyx = tmpX[iY1] - tmpX[iY0];
+          const tyy = tmpY[iY1] - tmpY[iY0];
+          const tyz = tmpZ[iY1] - tmpZ[iY0];
+
+          // Outward normal = tS x tY (check: on flat back slope tS=(+1,0,0), tY=(0,+1,0) => tS x tY = (0,0,+1) UP!
+          // On overhanging inner ceiling tS=(-1,0,0), tY=(0,+1,0) => tS x tY = (0,0,-1) DOWN into hollow barrel! EXACT!!)
+          let nx = tsy * tyz - tsz * tyy;
+          let ny = tsz * tyx - tsx * tyz;
+          let nz = tsx * tyy - tsy * tyx;
+          const nLen = Math.hypot(nx, ny, nz) || 1.0;
+          nx /= nLen; ny /= nLen; nz /= nLen;
+
+          const dst = waveVertBase + idxC * BARREL_STRIDE;
+          barrelVertData[dst]     = tmpX[idxC];
+          barrelVertData[dst + 1] = tmpY[idxC];
+          barrelVertData[dst + 2] = tmpZ[idxC];
+          barrelVertData[dst + 3] = nx;
+          barrelVertData[dst + 4] = ny;
+          barrelVertData[dst + 5] = nz;
+          barrelVertData[dst + 6] = sIdx / (BARREL_NS - 1); // s profile param
+          barrelVertData[dst + 7] = tmpCurl[j];
+          barrelVertData[dst + 8] = tmpLipFoam[j];
+          barrelVertData[dst + 9] = tmpH[j];
+        }
+      }
+    }
+
+    lastMaxBarrelHeight = maxBH;
   }
 
+  // --- Dynamic 3D Sculpted Liquid Splash Crowns on EVERY Scripps Pier Piling! ---
+  const CROWN_ANG = 20;
+  const CROWN_NV = 9;
+  const CROWN_VERTS_PER_PIL = CROWN_ANG * CROWN_NV;
+  const crownVertData = new Float32Array(pilings.length * CROWN_VERTS_PER_PIL * SPLASH_STRIDE);
+
+  function updatePierSplashCrowns(dt) {
+    for (let k = 0; k < pilings.length; k++) {
+      const p = pilings[k];
+      // Ballistic rise & decay of the 3D liquid splash crown wrapping the concrete piling
+      if (p.splash > 0.005 || p.splashVel > 0.0) {
+        p.splash += p.splashVel * dt * 0.28;
+        p.splashVel -= 5.8 * dt;
+        if (p.splash > 1.65) { p.splash = 1.65; p.splashVel = Math.min(p.splashVel, 0.2); }
+        if (p.splash <= 0.0) { p.splash = 0.0; p.splashVel = 0.0; }
+      }
+
+      const active = p.splash > 0.03;
+      const crownH = active ? Math.min(4.85, 1.15 + p.splash * 2.25) : 0.0; // Shoots dramatically up toward the 5.65m Scripps Pier deck!
+      const flareR = active ? (0.72 + p.splash * 1.15) : 0.0;
+      const baseOff = k * CROWN_VERTS_PER_PIL * SPLASH_STRIDE;
+
+      for (let a = 0; a < CROWN_ANG; a++) {
+        const af = a / (CROWN_ANG - 1);
+        // Wraps 240 deg around the seaward (+x) impact face of the concrete piling!
+        const theta = (af - 0.5) * (Math.PI * 1.45);
+        const ca = Math.cos(theta);
+        const sa = Math.sin(theta);
+
+        // Jagged liquid crown fingers flaring outward and upward!
+        const lobe = 0.65
+          + 0.28 * Math.sin(theta * 4.0 + p.phase + simTime * 7.0)
+          + 0.16 * Math.cos(theta * 7.0 - simTime * 9.5);
+        const edgeFade = Math.sin(af * Math.PI); // tapers cleanly on leeward sides
+
+        for (let v = 0; v < CROWN_NV; v++) {
+          const vf = v / (CROWN_NV - 1);
+          const rad = PILING_R + 0.06 + flareR * Math.pow(vf, 1.35) * (0.45 + 0.55 * edgeFade);
+          const wx = p.x + ca * rad;
+          const wy = p.y + sa * rad;
+          const wz = active
+            ? (p.baseZ - 0.12 + crownH * lobe * (0.35 + 0.65 * edgeFade) * Math.sin(vf * Math.PI * 0.66))
+            : (p.baseZ - 1.2);
+
+          const dst = baseOff + (a * CROWN_NV + v) * SPLASH_STRIDE;
+          crownVertData[dst]     = wx;
+          crownVertData[dst + 1] = wy;
+          crownVertData[dst + 2] = wz;
+          crownVertData[dst + 3] = ca * 0.85;
+          crownVertData[dst + 4] = sa * 0.85;
+          crownVertData[dst + 5] = 0.52;
+          crownVertData[dst + 6] = af * 3.5 + p.phase;
+          crownVertData[dst + 7] = vf;
+          crownVertData[dst + 8] = Math.min(1.0, p.splash * 0.95) * (0.35 + 0.65 * edgeFade);
+          crownVertData[dst + 9] = Math.max(0.0, 1.0 - p.splash * 0.7);
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 7. SHALLOW-WATER PDE STEP + PIER COLLISIONS + SWASH/BACKWASH
+  // =========================================================================
   function stepShallowWater(dt, allowSpray) {
-    const epsDesing = 0.018;
-    const epsSq = epsDesing * epsDesing;
+    const epsSq = 0.018 * 0.018;
     const invDx = 1.0 / DX;
     const invDy = 1.0 / DY;
 
-    // 1. Compute velocities
     for (let idx = 0; idx < N; idx++) {
       const hi = h[idx];
       if (hi > 0.0008) {
@@ -607,11 +1028,7 @@
         let ui = qx[idx] * inv;
         let vi = qy[idx] * inv;
         const spd = Math.hypot(ui, vi);
-        if (spd > 9.8) {
-          const s = 9.8 / spd;
-          ui *= s;
-          vi *= s;
-        }
+        if (spd > 9.8) { const s = 9.8 / spd; ui *= s; vi *= s; }
         uVel[idx] = ui;
         vVel[idx] = vi;
       } else {
@@ -620,75 +1037,53 @@
       }
     }
 
-    // 2. X-direction Audusse Hydrostatic Reconstruction + Rusanov Flux
+    // X-direction Audusse Hydrostatic Reconstruction + Rusanov Flux
     for (let j = 0; j < NY; j++) {
       const row = j * NX;
       const fRow = j * (NX - 1);
       for (let i = 0; i < NX - 1; i++) {
-        const iL = row + i;
-        const iR = iL + 1;
-        const zL = zb[iL];
-        const zR = zb[iR];
+        const iL = row + i, iR = iL + 1;
+        const zL = zb[iL], zR = zb[iR];
         const zStar = zL > zR ? zL : zR;
-
         const hL = Math.max(0.0, zL + h[iL] - zStar);
         const hR = Math.max(0.0, zR + h[iR] - zStar);
-
-        const uL = hL > 0.0 ? uVel[iL] : 0.0;
-        const vL = hL > 0.0 ? vVel[iL] : 0.0;
-        const uR = hR > 0.0 ? uVel[iR] : 0.0;
-        const vR = hR > 0.0 ? vVel[iR] : 0.0;
-
+        const uL = hL > 0.0 ? uVel[iL] : 0.0, vL = hL > 0.0 ? vVel[iL] : 0.0;
+        const uR = hR > 0.0 ? uVel[iR] : 0.0, vR = hR > 0.0 ? vVel[iR] : 0.0;
         const a = Math.max(Math.abs(uL) + Math.sqrt(G * hL), Math.abs(uR) + Math.sqrt(G * hR));
         const qxL = hL * uL, qxR = hR * uR;
         const qyL = hL * vL, qyR = hR * vR;
-        const pL = 0.5 * G * hL * hL;
-        const pR = 0.5 * G * hR * hR;
-
+        const pL = 0.5 * G * hL * hL, pR = 0.5 * G * hR * hR;
         const fi = fRow + i;
         fxH[fi] = 0.5 * (qxL + qxR) - 0.5 * a * (hR - hL);
         fxQx[fi] = 0.5 * (qxL * uL + pL + qxR * uR + pR) - 0.5 * a * (qxR - qxL);
         fxQy[fi] = 0.5 * (qyL * uL + qyR * uR) - 0.5 * a * (qyR - qyL);
-        fxSL[fi] = pL;
-        fxSR[fi] = pR;
+        fxSL[fi] = pL; fxSR[fi] = pR;
       }
     }
 
-    // 3. Y-direction Audusse Hydrostatic Reconstruction + Rusanov Flux
+    // Y-direction Audusse Hydrostatic Reconstruction + Rusanov Flux
     for (let j = 0; j < NY - 1; j++) {
-      const rowB = j * NX;
-      const rowT = (j + 1) * NX;
+      const rowB = j * NX, rowT = (j + 1) * NX;
       for (let i = 0; i < NX; i++) {
-        const iB = rowB + i;
-        const iT = rowT + i;
-        const zB = zb[iB];
-        const zT = zb[iT];
+        const iB = rowB + i, iT = rowT + i;
+        const zB = zb[iB], zT = zb[iT];
         const zStar = zB > zT ? zB : zT;
-
         const hB = Math.max(0.0, zB + h[iB] - zStar);
         const hT = Math.max(0.0, zT + h[iT] - zStar);
-
-        const uB = hB > 0.0 ? uVel[iB] : 0.0;
-        const vB = hB > 0.0 ? vVel[iB] : 0.0;
-        const uT = hT > 0.0 ? uVel[iT] : 0.0;
-        const vT = hT > 0.0 ? vVel[iT] : 0.0;
-
+        const uB = hB > 0.0 ? uVel[iB] : 0.0, vB = hB > 0.0 ? vVel[iB] : 0.0;
+        const uT = hT > 0.0 ? uVel[iT] : 0.0, vT = hT > 0.0 ? vVel[iT] : 0.0;
         const a = Math.max(Math.abs(vB) + Math.sqrt(G * hB), Math.abs(vT) + Math.sqrt(G * hT));
         const qxB = hB * uB, qxT = hT * uT;
         const qyB = hB * vB, qyT = hT * vT;
-        const pB = 0.5 * G * hB * hB;
-        const pT = 0.5 * G * hT * hT;
-
+        const pB = 0.5 * G * hB * hB, pT = 0.5 * G * hT * hT;
         const fi = rowB + i;
         fyH[fi] = 0.5 * (qyB + qyT) - 0.5 * a * (hT - hB);
         fyQx[fi] = 0.5 * (qxB * vB + qxT * vT) - 0.5 * a * (qxT - qxB);
         fyQy[fi] = 0.5 * (qyB * vB + pB + qyT * vT + pT) - 0.5 * a * (qyT - qyB);
-        fySL[fi] = pB;
-        fySR[fi] = pT;
+        fySL[fi] = pB; fySR[fi] = pT;
       }
     }
 
-    // 4. Conservative Update + Bed Slope + Friction + Scripps Pier Piling Reflection!
     const Cf = 0.0105;
     let peakPierImp = 0.0;
 
@@ -697,79 +1092,48 @@
       const fRowX = j * (NX - 1);
       const fRowYB = (j - 1) * NX;
       const fRowYT = j * NX;
-
       for (let i = 1; i < NX - 1; i++) {
         const idx = row + i;
-        const fxL = fRowX + (i - 1);
-        const fxR = fRowX + i;
-        const fyB = fRowYB + i;
-        const fyT = fRowYT + i;
+        const fxL = fRowX + (i - 1), fxR = fRowX + i;
+        const fyB = fRowYB + i, fyT = fRowYT + i;
 
         let hn = h[idx] - dt * ((fxH[fxR] - fxH[fxL]) * invDx + (fyH[fyT] - fyH[fyB]) * invDy);
-        if (zb[idx] > 0.05 && hn > 0.0) {
-          hn -= dt * 0.0036 * Math.min(1.0, zb[idx] * 2.5);
-        }
-        if (hn < 0.0005) {
-          hNext[idx] = 0.0;
-          qxNext[idx] = 0.0;
-          qyNext[idx] = 0.0;
-          continue;
-        }
+        if (zb[idx] > 0.05 && hn > 0.0) hn -= dt * 0.0038 * Math.min(1.0, zb[idx] * 2.5);
+        if (hn < 0.0005) { hNext[idx] = 0.0; qxNext[idx] = 0.0; qyNext[idx] = 0.0; continue; }
 
         const sx = (fxSL[fxR] - fxSR[fxL]) * invDx;
         const sy = (fySL[fyT] - fySR[fyB]) * invDy;
-
         let qxn = qx[idx] - dt * ((fxQx[fxR] - fxQx[fxL]) * invDx + (fyQx[fyT] - fyQx[fyB]) * invDy) + dt * sx;
         let qyn = qy[idx] - dt * ((fxQy[fxR] - fxQy[fxL]) * invDx + (fyQy[fyT] - fyQy[fyB]) * invDy) + dt * sy;
 
         const spd = Math.hypot(uVel[idx], vVel[idx]);
         const fricDen = 1.0 + dt * (Cf * (spd + 0.16)) / Math.max(hn, 0.025);
-        qxn /= fricDen;
-        qyn /= fricDen;
+        qxn /= fricDen; qyn /= fricDen;
 
-        // --- Physical Wave-Piling Collision, Reflection & Diffraction Surge ---
+        // Physical piling reflection & radial diffraction
         const pm = pilMask[idx];
-        pierImpactArr[idx] = 0.0;
         if (pm > 0.0 && hn > 0.05) {
-          const nx = pilNx[idx];
-          const ny = pilNy[idx];
+          const nx = pilNx[idx], ny = pilNy[idx];
           const un = (qxn * nx + qyn * ny) / hn;
-          // Water slamming INTO the concrete piling (un < 0)
           if (un < -0.05) {
-            const impactSpd = -un;
-            pierImpactArr[idx] = impactSpd;
-            if (impactSpd > peakPierImp) peakPierImp = impactSpd;
-            // Reflect radial momentum smoothly off cylinder -> radiates circular waves!
             const refl = 1.65 * pm * hn * un;
-            qxn -= refl * nx;
-            qyn -= refl * ny;
-            // Local wave run-up surge right against the impact face of the piling
-            hn += Math.min(0.15, dt * 0.65 * impactSpd * pm);
+            qxn -= refl * nx; qyn -= refl * ny;
+            hn += Math.min(0.14, dt * 0.60 * (-un) * pm);
           }
-          // Core damping so flow splits cleanly around the concrete column
           if (pm > 0.65) {
-            const damp = Math.max(0.12, 1.0 - (pm - 0.65) * 2.4);
-            qxn *= damp;
-            qyn *= damp;
+            const damp = Math.max(0.14, 1.0 - (pm - 0.65) * 2.2);
+            qxn *= damp; qyn *= damp;
           }
         }
 
-        hNext[idx] = hn;
-        qxNext[idx] = qxn;
-        qyNext[idx] = qyn;
+        hNext[idx] = hn; qxNext[idx] = qxn; qyNext[idx] = qyn;
       }
     }
 
-    // 5. Boundary Conditions
+    // Boundaries
     for (let j = 0; j < NY; j++) {
       const idx0 = j * NX;
-      hNext[idx0] = hNext[idx0 + 1];
-      qxNext[idx0] = 0.0;
-      qyNext[idx0] = qyNext[idx0 + 1];
-    }
-
-    // Seaward Directional Dual-Swell Flather Wave-Maker (i = NX - 1)
-    for (let j = 0; j < NY; j++) {
+      hNext[idx0] = hNext[idx0 + 1]; qxNext[idx0] = 0.0; qyNext[idx0] = qyNext[idx0 + 1];
       const y = Y_MIN + j * DY;
       const idxE = j * NX + (NX - 1);
       const idxIn = idxE - 1;
@@ -777,181 +1141,76 @@
       const wv = incomingWave(X_MAX, y, simTime);
       const hTarget = Math.max(0.25, h0 + wv.eta);
       const c0 = Math.sqrt(G * h0);
-
       const etaInt = zb[idxIn] + hNext[idxIn];
       const uBnd = wv.uIn + (c0 / h0) * (etaInt - wv.eta);
-
       hNext[idxE] = 0.68 * hTarget + 0.32 * Math.max(0.25, h0 + etaInt);
       qxNext[idxE] = hNext[idxE] * uBnd;
       qyNext[idxE] = hNext[idxE] * (0.65 * wv.vIn + 0.35 * (qyNext[idxIn] / Math.max(0.1, hNext[idxIn])));
     }
-
-    // Alongshore open wave-transmitting boundaries (j = 0 and j = NY - 1)
-    // Gentle nudging on outer 2 rows avoids artificial edge reflections for steep oblique cross-swells!
     for (let i = 0; i < NX; i++) {
-      const i0 = i;
-      const i1 = NX + i;
-      hNext[i0] = hNext[i1];
-      qxNext[i0] = qxNext[i1];
-      qyNext[i0] = qyNext[i1] * 0.92;
-
-      const jLast = (NY - 1) * NX + i;
-      const jPrev = (NY - 2) * NX + i;
-      hNext[jLast] = hNext[jPrev];
-      qxNext[jLast] = qxNext[jPrev];
-      qyNext[jLast] = qyNext[jPrev] * 0.92;
+      hNext[i] = hNext[NX + i]; qxNext[i] = qxNext[NX + i]; qyNext[i] = qyNext[NX + i] * 0.92;
+      const jL = (NY - 1) * NX + i, jP = (NY - 2) * NX + i;
+      hNext[jL] = hNext[jP]; qxNext[jL] = qxNext[jP]; qyNext[jL] = qyNext[jP] * 0.92;
     }
 
-    // Swap PDE buffers
     let tmp = h; h = hNext; hNext = tmp;
     tmp = qx; qx = qxNext; qxNext = tmp;
     tmp = qy; qy = qyNext; qyNext = tmp;
 
-    // 6. Offshore Plunging Curl, Constructive-Peak Breaking Explosions, Pier Splashes, Foam & Wetness
-    const xi0 = getIribarren();
-    const s1 = Math.max(0.0, Math.min(1.0, (xi0 - 0.22) / 0.42));
-    const s2 = Math.max(0.0, Math.min(1.0, (xi0 - 2.4) / 1.6));
-    const plungePropensity = Math.max(0.24, s1 * (1.0 - 0.62 * s2));
-    const effH = Math.max(0.55, getEffectiveH0());
-
+    // Foam advection, bore entrainment, sand wetness & ripple agitation
     for (let j = 1; j < NY - 1; j++) {
       const row = j * NX;
-      const y = Y_MIN + j * DY;
       for (let i = 1; i < NX - 1; i++) {
         const idx = row + i;
         const hi = h[idx];
         const ui = hi > 0.002 ? qx[idx] / Math.max(hi, 0.02) : 0.0;
         const vi = hi > 0.002 ? qy[idx] / Math.max(hi, 0.02) : 0.0;
-        const x = X_MIN + i * DX;
 
-        const etaC = zb[idx] + hi;
         const etaR = zb[idx + 1] + h[idx + 1];
         const etaL = zb[idx - 1] + h[idx - 1];
-        const etaT = zb[idx + NX] + h[idx + NX];
-        const etaB = zb[idx - NX] + h[idx - NX];
-
         const slopeX = (etaR - etaL) * 0.5 * invDx;
-        const slopeY = (etaT - etaB) * 0.5 * invDy;
-        const gradMag = Math.hypot(slopeX, slopeY);
+        const conv = -((uVel[idx + 1] - uVel[idx - 1]) * 0.5 * invDx + (vVel[idx + NX] - vVel[idx - NX]) * 0.5 * invDy);
 
-        const duDx = (uVel[idx + 1] - uVel[idx - 1]) * 0.5 * invDx;
-        const dvDy = (vVel[idx + NX] - vVel[idx - NX]) * 0.5 * invDy;
-        const conv = -(duDx + dvDy);
-
-        // --- A. Offshore & Nearshore Plunging Wave Barrel Curl ---
-        // Constructive interference peaks have larger etaC & steeper gradMag -> trigger earlier OVER THE OUTER BAR (x ~ 22-36m)!
-        // Destructive interference nodes have low etaC -> stay flat and DO NOT curl/break offshore!
-        const prevC = curlField[idx];
-        curlPrev[idx] = prevC;
-        let targetCurl = 0.0;
-        if (hi > 0.16 && hi < 2.90 && etaC > 0.12 && slopeX > 0.070 && ui < -0.35 && x > 1.5 && x < 42.0) {
-          // Local wave height-to-depth breaking ratio H/h (McCowan criterion)
-          const hRatio = (etaC * 1.95) / Math.max(0.35, hi);
-          const breakMargin = Math.min(1.0, Math.max(0.0, (hRatio - 0.36) / 0.58));
-          const steepnessFac = Math.min(1.0, (slopeX - 0.070) / 0.16);
-          const heightFac = Math.min(1.0, (etaC - 0.12) / (0.34 * effH));
-          const depthFac = Math.min(1.0, (hi - 0.16) / 0.22) * Math.min(1.0, (2.90 - hi) / 0.70);
-          targetCurl = Math.min(1.0, steepnessFac * heightFac * depthFac * (0.45 + 0.85 * breakMargin) * plungePropensity * 1.55);
-        }
-        const curlRate = targetCurl > prevC ? 9.5 : 3.6;
-        curlField[idx] = prevC + (targetCurl - prevC) * Math.min(1.0, curlRate * dt);
-
-        // --- B. Semi-Lagrangian Advection for Foam & Ripples ---
         const cling = hi > 0.025 ? 1.0 : (0.35 + 0.65 * (hi / 0.025));
         const srcX = Math.max(0.0, Math.min(NX - 1.001, i - ui * cling * dt * invDx));
         const srcY = Math.max(0.0, Math.min(NY - 1.001, j - vi * cling * dt * invDy));
-        const i0 = srcX | 0;
-        const j0 = srcY | 0;
-        const fx = srcX - i0;
-        const fy = srcY - j0;
+        const i0 = srcX | 0, j0 = srcY | 0;
+        const fx = srcX - i0, fy = srcY - j0;
         const b00 = j0 * NX + i0;
-        const b10 = b00 + 1;
-        const b01 = b00 + NX;
-        const b11 = b01 + 1;
-        const w00 = (1 - fx) * (1 - fy);
-        const w10 = fx * (1 - fy);
-        const w01 = (1 - fx) * fy;
-        const w11 = fx * fy;
+        const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
 
-        let ft = foamThick[b00] * w00 + foamThick[b10] * w10 + foamThick[b01] * w01 + foamThick[b11] * w11;
-        let fl = foamLace[b00] * w00 + foamLace[b10] * w10 + foamLace[b01] * w01 + foamLace[b11] * w11;
-        let ra = rippleAg[b00] * w00 + rippleAg[b10] * w10 + rippleAg[b01] * w01 + rippleAg[b11] * w11;
+        let ft = foamThick[b00] * w00 + foamThick[b00 + 1] * w10 + foamThick[b00 + NX] * w01 + foamThick[b00 + NX + 1] * w11;
+        let fl = foamLace[b00] * w00 + foamLace[b00 + 1] * w10 + foamLace[b00 + NX] * w01 + foamLace[b00 + NX + 1] * w11;
+        let ra = rippleAg[b00] * w00 + rippleAg[b00 + 1] * w10 + rippleAg[b00 + NX] * w01 + rippleAg[b00 + NX + 1] * w11;
 
-        // --- C. Foam Generation from Offshore Breaking, Constructive Wedges, Bores & Pier Pilings ---
         let breakGen = 0.0;
-        let pierSplashStr = 0.0;
-
         if (hi > 0.02) {
-          if (slopeX > 0.11 && ui < -0.35) {
-            breakGen += Math.min(2.1, (slopeX - 0.11) * 4.4 * Math.min(1.8, -ui * 0.50));
-          }
-          if (gradMag > 0.18 && conv > 0.45) {
-            breakGen += Math.min(2.4, (conv - 0.45) * 1.65);
-          }
-          if (hi < 0.08 && ui < -0.50) {
-            breakGen += 0.65 * Math.min(1.0, -ui * 0.4);
-          }
-          // Piling collision whitewater collar & turbulent wake
-          const pm = pilMask[idx];
-          if (pm > 0.08) {
-            const imp = pierImpactArr[idx];
-            const spd = Math.hypot(ui, vi);
-            if (imp > 0.20 || spd > 0.40) {
-              breakGen += Math.min(3.0, (imp * 2.0 + spd * 0.65) * pm);
-            }
-          }
+          if (slopeX > 0.12 && ui < -0.35) breakGen += Math.min(1.9, (slopeX - 0.12) * 4.0 * Math.min(1.6, -ui * 0.45));
+          if (conv > 0.50) breakGen += Math.min(2.2, (conv - 0.50) * 1.55);
+          if (hi < 0.08 && ui < -0.50) breakGen += 0.65 * Math.min(1.0, -ui * 0.4);
         }
 
-        const thickDecay = ft * dt * (hi < 0.02 ? 0.90 : 0.42);
-        ft = Math.min(1.25, Math.max(0.0, ft + breakGen * dt * 1.25 - thickDecay));
-
+        const thickDecay = ft * dt * (hi < 0.02 ? 0.88 : 0.42);
+        ft = Math.min(1.25, Math.max(0.0, ft + breakGen * dt * 1.15 - thickDecay));
         const laceDecay = fl * dt * (hi < 0.01 ? 0.22 : 0.14);
-        fl = Math.min(0.95, Math.max(0.0, fl + thickDecay * 0.65 + breakGen * dt * 0.26 - laceDecay));
+        fl = Math.min(0.95, Math.max(0.0, fl + thickDecay * 0.65 + breakGen * dt * 0.24 - laceDecay));
 
         const backwashShear = (ui > 0.15 && hi > 0.005 && hi < 0.22) ? Math.min(1.0, ui * 0.55) : 0.0;
-        const ripGen = breakGen * 0.85 + backwashShear * 0.90 + pierSplashStr * 1.8;
-        ra = Math.min(1.35, Math.max(0.0, ra + ripGen * dt * 2.1 - ra * dt * 0.62));
+        ra = Math.min(1.35, Math.max(0.0, ra + (breakGen * 0.8 + backwashShear * 0.9) * dt * 2.0 - ra * dt * 0.62));
 
         foamThickNext[idx] = ft;
         foamLaceNext[idx] = fl;
         rippleAgNext[idx] = ra;
 
-        // Sand wetness
-        if (hi > 0.004) {
-          wetness[idx] = 1.0;
-        } else {
-          wetness[idx] = Math.max(0.0, wetness[idx] - dt * 0.052);
-        }
-
-        // --- D. Explosive 3D Spray & Splash Particles! ---
-        if (allowSpray && hi > 0.08) {
-          // 1. Offshore Plunging Barrel Lip Crash & Constructive-Peak Splash Explosion!
-          const isCrashingLip = (curlField[idx] > 0.42 && breakGen > 0.85) || (prevC > 0.55 && curlField[idx] < prevC);
-          if (isCrashingLip && x > 1.5 && x < 44.0) {
-            const prob = Math.min(0.65, (breakGen * 0.24 + curlField[idx] * 0.30)) * (dt / 0.016);
-            if (Math.random() < prob) {
-              const lipX = x - curlField[idx] * 0.85;
-              const lipZ = etaC + 0.15 + curlField[idx] * 0.38;
-              const str = Math.min(1.65, 0.65 + curlField[idx] * 0.75 + Math.max(0, etaC) * 0.45);
-              spawnSplashBurst(lipX, y, lipZ, ui * 0.72, vi * 0.55, str, 3, false);
-            }
-          } else if (breakGen > 1.15 && x > -1.0 && x < 40.0) {
-            // 2. Churning Bore & Shorebreak Spray
-            const prob = Math.min(0.32, (breakGen - 1.0) * 0.18) * (dt / 0.016);
-            if (Math.random() < prob) {
-              spawnSplashBurst(x, y, etaC + 0.08, ui * 0.5, vi * 0.4, 0.75, 2, false);
-            }
-          }
-        }
+        wetness[idx] = hi > 0.004 ? 1.0 : Math.max(0.0, wetness[idx] - dt * 0.052);
       }
     }
 
-    // --- Per-Piling Incident Wave Slam Detector -> Dramatic Vertical & Fan Splash Plumes on Scripps Pier! ---
+    // Trigger 3D Pier Splash Crowns + Liquid Streaks on every Scripps Pier concrete piling!
     for (let k = 0; k < pilings.length; k++) {
       const pObj = pilings[k];
       if (pObj.x < X_MIN + 2.0 || pObj.x > X_MAX - 3.0) continue;
-      // Sample incident wave 2.1m seaward of the concrete column (cleanly outside piling reflection ring)
-      const iUp = Math.max(1, Math.min(NX - 2, Math.round((pObj.x + 2.1 - X_MIN) / DX)));
+      const iUp = Math.max(1, Math.min(NX - 2, Math.round((pObj.x + 2.0 - X_MIN) / DX)));
       const jUp = Math.max(1, Math.min(NY - 2, Math.round((pObj.y - Y_MIN) / DY)));
       const idxUp = jUp * NX + iUp;
       const hUp = h[idxUp];
@@ -960,20 +1219,37 @@
       const uUp = uVel[idxUp];
       const vUp = vVel[idxUp];
       const etaUp = zb[idxUp] + hUp;
+      pObj.baseZ = etaUp;
+
       const slamSpd = Math.max(-uUp, Math.hypot(uUp, vUp) * 0.78);
       if (slamSpd > peakPierImp) peakPierImp = slamSpd;
 
-      if (slamSpd > 0.52) {
-        // Inject rich whitewater splash collar & radiating ripple energy around the piling
+      if (slamSpd > 0.50) {
         const iC = Math.max(1, Math.min(NX - 2, Math.round((pObj.x - X_MIN) / DX)));
         const cIdx = jUp * NX + iC;
-        foamThickNext[cIdx] = Math.min(1.25, foamThickNext[cIdx] + slamSpd * dt * 1.9);
-        rippleAgNext[cIdx] = Math.min(1.35, rippleAgNext[cIdx] + slamSpd * dt * 2.6);
+        foamThickNext[cIdx] = Math.min(1.3, foamThickNext[cIdx] + slamSpd * dt * 2.1);
+        rippleAgNext[cIdx] = Math.min(1.4, rippleAgNext[cIdx] + slamSpd * dt * 2.8);
 
-        if (allowSpray && Math.random() < Math.min(0.95, (slamSpd - 0.42) * 0.78) * (dt / 0.016)) {
-          const str = Math.min(2.15, 0.65 + slamSpd * 0.55 + Math.max(0.0, etaUp) * 0.35);
-          // Dramatic vertical & radial spray plume slamming off the concrete piling!
-          spawnSplashBurst(pObj.x + PILING_R + 0.14, pObj.y, etaUp + 0.15, 2.1 + slamSpd * 0.85, vUp * 0.7, str, 8, true);
+        // Drive the 3D Liquid Splash Crown upward off the piling!
+        const targetSplash = Math.min(1.5, 0.35 + slamSpd * 0.55);
+        if (targetSplash > pObj.splash) {
+          pObj.splashVel = Math.max(pObj.splashVel, 1.8 + slamSpd * 1.45);
+        }
+
+        // Complement the 3D splash crown with velocity-stretched liquid streaks flying off!
+        if (allowSpray && Math.random() < Math.min(0.85, (slamSpd - 0.4) * 0.65) * (dt / 0.016)) {
+          const ang = (Math.random() - 0.5) * 2.2;
+          spawnStreak(
+            pObj.x + Math.cos(ang) * (PILING_R + 0.14),
+            pObj.y + Math.sin(ang) * (PILING_R + 0.14),
+            etaUp + 0.25 + pObj.splash * 0.6,
+            Math.cos(ang) * (2.2 + slamSpd * 1.2),
+            Math.sin(ang) * (2.2 + slamSpd * 1.2) + vUp * 0.4,
+            3.4 + Math.random() * 3.8 * (0.6 + slamSpd * 0.4),
+            0.06 + Math.random() * 0.09,
+            0.55 + Math.random() * 0.65,
+            0.0
+          );
         }
       }
     }
@@ -981,19 +1257,6 @@
     tmp = foamThick; foamThick = foamThickNext; foamThickNext = tmp;
     tmp = foamLace; foamLace = foamLaceNext; foamLaceNext = tmp;
     tmp = rippleAg; rippleAg = rippleAgNext; rippleAgNext = tmp;
-
-    // Spatial smooth of curl field
-    for (let j = 1; j < NY - 1; j++) {
-      const row = j * NX;
-      for (let i = 1; i < NX - 1; i++) {
-        const idx = row + i;
-        curlSmooth[idx] = (
-          curlField[idx] * 4.0 +
-          curlField[idx - 1] + curlField[idx + 1] +
-          curlField[idx - NX] + curlField[idx + NX]
-        ) * 0.125;
-      }
-    }
 
     lastPeakPierImpact = lastPeakPierImpact * 0.92 + peakPierImp * 0.08;
     if (peakPierImp > lastPeakPierImpact) lastPeakPierImpact = peakPierImp;
@@ -1006,7 +1269,7 @@
       texDataA[i4]     = h[idx];
       texDataA[i4 + 1] = uVel[idx];
       texDataA[i4 + 2] = vVel[idx];
-      texDataA[i4 + 3] = curlSmooth[idx];
+      texDataA[i4 + 3] = barrelHollowMask[idx]; // Hollow depression mask under active 3D barrels!
 
       texDataB[i4]     = foamThick[idx];
       texDataB[i4 + 1] = foamLace[idx];
@@ -1015,16 +1278,19 @@
     }
   }
 
-  // Pre-step 560 iterations (~12.3s) so cross-swells, offshore breaking barrels & pier splashes are live on Frame 1!
+  // Pre-step 460 iterations so swash, wet sand, barrels & pier splashes are live immediately on Frame 1!
   rebuildBathymetry(true);
-  for (let s = 0; s < 560; s++) {
-    stepShallowWater(0.022, s > 500);
-    if (s > 500) updateParticles(0.022);
+  for (let s = 0; s < 460; s++) {
+    stepShallowWater(0.022, s > 410);
+    updateBarrelWavesAndMeshes(0.022, s > 410);
+    updatePierSplashCrowns(0.022);
+    if (s > 410) updateStreaks(0.022);
   }
   packSimTextures();
 
   // =========================================================================
-  // 6. WEBGL2 SHADERS (SKY, LA JOLLA COAST/BLUFFS, SCRIPPS PIER, OCEAN, SPRAY)
+  // 8. WEBGL2 SHADERS (SKY, LA JOLLA COAST, SCRIPPS PIER, OCEAN, 3D BARRELS,
+  //                    3D LIQUID SPLASH SHEETS/CROWNS, VELOCITY STREAKS)
   // =========================================================================
   function compileShader(type, source) {
     const sh = gl.createShader(type);
@@ -1063,7 +1329,6 @@
     const float Y_MIN = -46.0;
     const float Y_MAX = 58.0;
 
-    // Scripps Pier shadow geometry constants
     const float PIER_Y = 14.0;
     const float PIER_HALF_W = 3.45;
     const float PIER_DECK_Z = 5.65;
@@ -1087,11 +1352,8 @@
       vec2 i = floor(p);
       vec2 f = fract(p);
       vec2 u = f * f * (3.0 - 2.0 * f);
-      float a = hash21(i);
-      float b = hash21(i + vec2(1.0, 0.0));
-      float c = hash21(i + vec2(0.0, 1.0));
-      float d = hash21(i + vec2(1.0, 1.0));
-      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+                 mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
     }
 
     float fbm(vec2 p) {
@@ -1106,10 +1368,24 @@
       return v;
     }
 
-    // Exact match to JS seabed(x, y, slope) for active ocean/beach zone
+    float voronoiEdge(vec2 p) {
+      vec2 n = floor(p);
+      vec2 f = fract(p);
+      float md1 = 8.0, md2 = 8.0;
+      for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+          vec2 g = vec2(float(i), float(j));
+          vec2 r = g + hash22(n + g) - f;
+          float d = dot(r, r);
+          if (d < md1) { md2 = md1; md1 = d; }
+          else if (d < md2) { md2 = d; }
+        }
+      }
+      return sqrt(md2) - sqrt(md1);
+    }
+
     float seabed(vec2 p, float slope) {
-      float x = p.x;
-      float y = p.y;
+      float x = p.x, y = p.y;
       float cusp1 = 0.08 * cos(0.11 * y + 0.4) * exp(-((x + 1.0) * (x + 1.0)) / 95.0);
       float cusp2 = 0.05 * sin(0.20 * y - 0.9) * exp(-((x - 14.0) * (x - 14.0)) / 110.0);
       float barCenter = 25.5 + 3.2 * sin(0.062 * y + 0.25);
@@ -1117,51 +1393,37 @@
       float outerBar = 0.62 * exp(-(barDiff * barDiff) / 54.0);
       float troughDiff = x - 13.5;
       float innerTrough = -0.18 * exp(-(troughDiff * troughDiff) / 36.0);
-
       float base;
       if (x <= 0.0) {
         float ux = -x;
         base = ux * slope * (1.0 + 0.30 * tanh(ux / 6.8)) + 0.013 * max(0.0, ux - 6.5) * max(0.0, ux - 6.5);
       } else {
         base = -(slope * x) / (1.0 + 0.0085 * x);
-        if (x > 30.0) {
-          float ox = x - 30.0;
-          base -= 0.072 * pow(ox, 1.14);
-        }
+        if (x > 30.0) { float ox = x - 30.0; base -= 0.072 * pow(ox, 1.14); }
         base += (outerBar + innerTrough) * min(1.0, x / 7.5);
       }
       return base + cusp1 + cusp2;
     }
 
-    // Full La Jolla Coastal Terrain: Beach + Torrey Pines Sandstone Bluffs + Point La Jolla Headland!
     float laJollaTerrain(vec2 p, float slope) {
       float z = seabed(p, slope);
-      float x = p.x;
-      float y = p.y;
-
-      // 1. Torrey Pines / Scripps Sandstone Coastal Bluffs rising behind the beach (x < -16m)
+      float x = p.x, y = p.y;
       if (x < -14.0) {
         float bx = -(x + 15.5);
         float gully = fbm(vec2(y * 0.045, x * 0.035));
         float ridges = abs(sin(y * 0.095 + gully * 4.5));
         float cliffRise = smoothstep(0.0, 26.0, bx) * (20.0 + 13.0 * gully + 4.5 * ridges);
-        // Slightly lower coastal cove / Scripps campus notch right behind the pier
         float pierNotch = 1.0 - 0.55 * exp(-pow((y - PIER_Y) / 14.0, 2.0));
-        // Steep Torrey Pines bluff rise to the right (North, y < -15m)
         float northBluff = 1.0 + 0.45 * smoothstep(-8.0, -55.0, y);
         z += cliffRise * pierNotch * northBluff;
       }
-
-      // 2. Point La Jolla / La Jolla Cove Rocky Headland curving seaward in the left distance (y > +62m)
       if (y > 56.0) {
         float hy = (y - 60.0) / 110.0;
-        // Coastline curves smoothly seaward into the ocean forming La Jolla Bay
         float curveX = 68.0 * smoothstep(0.0, 1.0, hy) + 18.0 * sin(hy * 3.1);
         float distInland = curveX - x;
         if (distInland > -12.0) {
           float hNoise = fbm(p * 0.028);
           float promontory = smoothstep(-10.0, 32.0, distInland) * (14.0 + 26.0 * hNoise) * smoothstep(56.0, 92.0, y);
-          // Mt. Soledad / La Jolla ridge rising behind the cove
           float soledad = smoothstep(75.0, 190.0, y) * smoothstep(25.0, -70.0, x) * (32.0 + 18.0 * fbm(p * 0.018));
           z = max(z, -0.4 + promontory + soledad);
         }
@@ -1169,12 +1431,9 @@
       return z;
     }
 
-    // Analytical cast shadow of Scripps Pier deck & concrete pilings onto sand and breaking ocean waves!
     float pierShadowFactor(vec3 pos, vec3 sunDir) {
       if (sunDir.z <= 0.03) return 1.0;
       float shadow = 1.0;
-
-      // 1. Pier deck slab shadow (ray intersection with plane z = PIER_DECK_Z)
       if (pos.z < PIER_DECK_Z) {
         float tDeck = (PIER_DECK_Z - pos.z) / sunDir.z;
         vec2 hitDeck = pos.xy + sunDir.xy * tDeck;
@@ -1185,72 +1444,33 @@
           shadow = min(shadow, 1.0 - 0.68 * deckMask * xFade);
         }
       }
-
-      // 2. Nearest cylindrical piling shadow
       if (pos.x > -24.0 && pos.x < 92.0 && abs(pos.y - PIER_Y) < 28.0 && pos.z < PIER_DECK_Z) {
-        // Approximate ray against nearest bent in X
         float tMid = max(0.0, (min(PIER_DECK_Z, pos.z + 2.5) - pos.z) / sunDir.z);
         float estX = pos.x + sunDir.x * tMid * 0.5;
         float bentIdx = clamp(round((estX - BENT_START_X) / BENT_SPACING), 0.0, 13.0);
         float bx = BENT_START_X + bentIdx * BENT_SPACING;
-
         for (int k = 0; k < 2; k++) {
           float by = (k == 0) ? PILING_Y1 : PILING_Y2;
-          // 2D ray-circle closest approach in XY
           vec2 oc = vec2(bx, by) - pos.xy;
           vec2 dxy = sunDir.xy;
           float dLen2 = dot(dxy, dxy);
           if (dLen2 > 1e-4) {
             float tProj = clamp(dot(oc, dxy) / dLen2, 0.0, (PIER_DECK_Z - pos.z) / sunDir.z);
-            vec2 closest = pos.xy + dxy * tProj - vec2(bx, by);
-            float distC = length(closest);
-            float pShad = 1.0 - smoothstep(0.36, 0.68, distC);
-            shadow = min(shadow, 1.0 - 0.58 * pShad);
+            float distC = length(pos.xy + dxy * tProj - vec2(bx, by));
+            shadow = min(shadow, 1.0 - 0.58 * (1.0 - smoothstep(0.36, 0.68, distC)));
           }
         }
       }
       return shadow;
     }
 
-    float voronoiEdge(vec2 p) {
-      vec2 n = floor(p);
-      vec2 f = fract(p);
-      float md1 = 8.0;
-      float md2 = 8.0;
-      for (int j = -1; j <= 1; j++) {
-        for (int i = -1; i <= 1; i++) {
-          vec2 g = vec2(float(i), float(j));
-          vec2 o = hash22(n + g);
-          vec2 r = g + o - f;
-          float d = dot(r, r);
-          if (d < md1) {
-            md2 = md1;
-            md1 = d;
-          } else if (d < md2) {
-            md2 = d;
-          }
-        }
-      }
-      return sqrt(md2) - sqrt(md1);
-    }
-
-    // Southern California Pacific Rayleigh + Mie sky & coastal clouds
     vec3 evalSky(vec3 dir, vec3 sunDir, float time, bool withSunDisc) {
       vec3 d = normalize(dir);
       float elev = max(d.z, 0.0);
-      float sunElev = max(sunDir.z, 0.02);
-      float sunWarm = 1.0 - smoothstep(0.05, 0.42, sunElev);
-
-      vec3 zenithDay = vec3(0.09, 0.28, 0.60);
-      vec3 zenithSunset = vec3(0.14, 0.17, 0.40);
-      vec3 zenithCol = mix(zenithDay, zenithSunset, sunWarm);
-
-      vec3 horizDay = vec3(0.64, 0.80, 0.92);
-      vec3 horizSunset = vec3(1.02, 0.50, 0.24);
-      vec3 horizCol = mix(horizDay, horizSunset, sunWarm);
-
-      float horizCurve = pow(1.0 - elev, 3.5);
-      vec3 col = mix(zenithCol, horizCol, horizCurve);
+      float sunWarm = 1.0 - smoothstep(0.05, 0.42, max(sunDir.z, 0.02));
+      vec3 zenithCol = mix(vec3(0.09, 0.28, 0.60), vec3(0.14, 0.17, 0.40), sunWarm);
+      vec3 horizCol = mix(vec3(0.64, 0.80, 0.92), vec3(1.02, 0.50, 0.24), sunWarm);
+      vec3 col = mix(zenithCol, horizCol, pow(1.0 - elev, 3.5));
 
       float sunCos = max(dot(d, sunDir), 0.0);
       vec3 mieTint = mix(vec3(1.0, 0.96, 0.88), vec3(1.05, 0.58, 0.24), sunWarm);
@@ -1263,20 +1483,16 @@
         float cloudMask = smoothstep(0.49, 0.77, c1 * 0.65 + c2 * 0.35) * smoothstep(0.015, 0.22, d.z);
         vec3 cloudLit = mix(vec3(1.0, 0.99, 0.96), vec3(1.08, 0.68, 0.42), sunWarm);
         vec3 cloudShad = mix(vec3(0.48, 0.58, 0.70), vec3(0.36, 0.26, 0.40), sunWarm);
-        float silver = pow(sunCos, 9.0) * 0.70;
-        vec3 cloudCol = mix(cloudShad, cloudLit, clamp(0.42 + 0.58 * c2 + silver, 0.0, 1.35));
+        vec3 cloudCol = mix(cloudShad, cloudLit, clamp(0.42 + 0.58 * c2 + pow(sunCos, 9.0) * 0.70, 0.0, 1.35));
         col = mix(col, cloudCol, cloudMask * 0.68);
       }
-
       if (withSunDisc) {
         float disc = smoothstep(0.99935, 0.99985, sunCos);
         col += mix(vec3(2.4, 2.2, 1.9), vec3(3.2, 1.45, 0.55), sunWarm) * disc * 3.8;
       }
-
       float mist = exp(-abs(d.z) * 16.0);
       vec3 mistCol = mix(vec3(0.74, 0.84, 0.91), vec3(0.98, 0.58, 0.36), sunWarm);
-      col = mix(col, mistCol, mist * 0.56);
-      return col;
+      return mix(col, mistCol, mist * 0.56);
     }
 
     vec3 sunLightColor(vec3 sunDir) {
@@ -1293,64 +1509,43 @@
     }
 
     vec3 acesTonemap(vec3 x) {
-      const float a = 2.51;
-      const float b = 0.03;
-      const float c = 2.43;
-      const float d = 0.59;
-      const float e = 0.14;
-      vec3 mapped = clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      vec3 mapped = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
       return pow(mapped, vec3(1.0 / 2.2));
     }
 
     float waterCaustics(vec2 p, float t) {
-      vec2 uv1 = p * 1.45 + vec2(t * 0.35, t * 0.18);
-      vec2 uv2 = p * 1.95 - vec2(t * 0.28, -t * 0.31);
-      float e1 = voronoiEdge(uv1);
-      float e2 = voronoiEdge(uv2);
+      float e1 = voronoiEdge(p * 1.45 + vec2(t * 0.35, t * 0.18));
+      float e2 = voronoiEdge(p * 1.95 - vec2(t * 0.28, -t * 0.31));
       return pow(1.0 - clamp(min(e1, e2), 0.0, 1.0), 4.2);
     }
   `;
 
-  // =========================================================================
-  // SHADER 1: FULLSCREEN SKY DOME
-  // =========================================================================
+  // --- SHADER 1: SKY DOME ---
   const skyVS = `#version 300 es
     precision highp float;
     const vec2 POS[3] = vec2[](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
     out vec2 vNdc;
-    void main() {
-      vNdc = POS[gl_VertexID];
-      gl_Position = vec4(vNdc, 0.9999, 1.0);
-    }
+    void main() { vNdc = POS[gl_VertexID]; gl_Position = vec4(vNdc, 0.9999, 1.0); }
   `;
-
   const skyFS = `#version 300 es
     precision highp float;
     in vec2 vNdc;
-    uniform mat4 uInvVP;
-    uniform vec3 uCamPos;
-    uniform vec3 uSunDir;
-    uniform float uTime;
+    uniform mat4 uInvVP; uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime;
     out vec4 fragColor;
     ${COMMON_GLSL}
     void main() {
       vec4 farP = uInvVP * vec4(vNdc, 1.0, 1.0);
       vec3 dir = normalize(farP.xyz / farP.w - uCamPos);
-      vec3 col = evalSky(dir, uSunDir, uTime, true);
-      fragColor = vec4(acesTonemap(col), 1.0);
+      fragColor = vec4(acesTonemap(evalSky(dir, uSunDir, uTime, true)), 1.0);
     }
   `;
 
-  // =========================================================================
-  // SHADER 2: LA JOLLA SHORES BEACH + TORREY PINES BLUFFS + POINT LA JOLLA
-  // =========================================================================
+  // --- SHADER 2: LA JOLLA BEACH, TORREY PINES BLUFFS & POINT LA JOLLA ---
   const beachVS = `#version 300 es
     precision highp float;
     layout(location = 0) in vec2 aGrid;
-    uniform mat4 uVP;
-    uniform float uSlope;
-    out vec3 vWorldPos;
-    out vec3 vNormal;
+    uniform mat4 uVP; uniform float uSlope;
+    out vec3 vWorldPos; out vec3 vNormal;
     ${COMMON_GLSL}
     void main() {
       vec2 p = aGrid;
@@ -1363,19 +1558,13 @@
       gl_Position = uVP * vec4(vWorldPos, 1.0);
     }
   `;
-
   const beachFS = `#version 300 es
     precision highp float;
-    in vec3 vWorldPos;
-    in vec3 vNormal;
-    uniform sampler2D uSimA;
-    uniform sampler2D uSimB;
-    uniform vec3 uCamPos;
-    uniform vec3 uSunDir;
-    uniform float uTime;
+    in vec3 vWorldPos; in vec3 vNormal;
+    uniform sampler2D uSimA; uniform sampler2D uSimB;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime;
     out vec4 fragColor;
     ${COMMON_GLSL}
-
     void main() {
       vec2 p = vWorldPos.xy;
       vec2 uv = vec2((p.x - X_MIN) / (X_MAX - X_MIN), (p.y - Y_MIN) / (Y_MAX - Y_MIN));
@@ -1383,12 +1572,10 @@
       vec4 sA = inDom > 0.5 ? texture(uSimA, clamp(uv, 0.002, 0.998)) : vec4(max(0.0, -vWorldPos.z), 0.0, 0.0, 0.0);
       vec4 sB = inDom > 0.5 ? texture(uSimB, clamp(uv, 0.002, 0.998)) : vec4(0.0, 0.0, vWorldPos.z < 0.08 ? 1.0 : 0.0, 0.0);
 
-      float hWater = sA.r;
-      float foamLace = sB.g;
+      float hWater = sA.r, foamLace = sB.g;
       float wet = clamp(sB.b, 0.0, 1.0);
       if (inDom < 0.5) wet = smoothstep(0.65, -0.05, vWorldPos.z);
 
-      // Distinguish La Jolla sandy beach vs. Torrey Pines sandstone bluffs & Point La Jolla headland
       float cliffMask = smoothstep(1.8, 4.8, vWorldPos.z);
       float steepness = 1.0 - clamp(vNormal.z, 0.0, 1.0);
 
@@ -1396,445 +1583,222 @@
       float grain1 = valueNoise(p * 26.0);
       float grain2 = valueNoise(p * 78.0 + vec2(3.1, 1.7));
       float sandRip = sin(p.x * 8.5 + fbm(p * 0.9) * 3.5) * 0.015 * (1.0 - 0.5 * wet);
-
-      // Sandstone sedimentary strata bands for La Jolla / Torrey Pines coastal bluffs!
       float strata = sin(vWorldPos.z * 2.1 + fbm(p * 0.08) * 5.0) * 0.5 + 0.5;
       float cliffDetail = fbm(vec2(p.y * 0.22, vWorldPos.z * 0.65));
 
       vec3 N = normalize(vNormal + vec3(
         (grain1 - 0.5) * 0.09 + (grain2 - 0.5) * 0.05 + sandRip,
-        (grain2 - 0.5) * 0.08,
-        0.0
+        (grain2 - 0.5) * 0.08, 0.0
       ) * mix(1.0 - 0.72 * wet, 2.2, cliffMask));
 
-      // Pale golden-tan La Jolla fine sand
-      vec3 drySand = mix(vec3(0.76, 0.68, 0.54), vec3(0.64, 0.55, 0.43), macroVar);
-      drySand *= (0.92 + 0.15 * grain1);
-      vec3 wetSand = drySand * vec3(0.38, 0.36, 0.33);
-      vec3 sandCol = mix(drySand, wetSand, smoothstep(0.08, 0.88, wet));
+      vec3 drySand = mix(vec3(0.76, 0.68, 0.54), vec3(0.64, 0.55, 0.43), macroVar) * (0.92 + 0.15 * grain1);
+      vec3 sandCol = mix(drySand, drySand * vec3(0.38, 0.36, 0.33), smoothstep(0.08, 0.88, wet));
 
-      // Sandstone bluff rock (warm ochre/terracotta/buff sedimentary layers) + coastal sage scrub on gentle bluff tops!
-      vec3 rockA = vec3(0.58, 0.44, 0.31);
-      vec3 rockB = vec3(0.41, 0.31, 0.22);
-      vec3 rockC = vec3(0.72, 0.60, 0.45);
-      vec3 cliffRock = mix(mix(rockB, rockA, strata), rockC, cliffDetail * 0.55);
-      // Darker wet coastal rock along Point La Jolla shoreline base
-      float headlandRock = smoothstep(56.0, 82.0, p.y) * smoothstep(4.5, 0.2, vWorldPos.z);
-      cliffRock = mix(cliffRock, vec3(0.20, 0.19, 0.17), headlandRock * 0.65);
-      // California coastal sagebrush / chaparral on flatter upper bluff slopes
+      vec3 cliffRock = mix(mix(vec3(0.41, 0.31, 0.22), vec3(0.58, 0.44, 0.31), strata), vec3(0.72, 0.60, 0.45), cliffDetail * 0.55);
+      cliffRock = mix(cliffRock, vec3(0.20, 0.19, 0.17), smoothstep(56.0, 82.0, p.y) * smoothstep(4.5, 0.2, vWorldPos.z) * 0.65);
       float scrubMask = smoothstep(0.42, 0.08, steepness) * smoothstep(5.5, 13.0, vWorldPos.z) * smoothstep(0.32, 0.72, fbm(p * 0.14));
-      vec3 sageCol = mix(vec3(0.18, 0.24, 0.13), vec3(0.27, 0.31, 0.17), fbm(p * 0.38));
-      vec3 bluffCol = mix(cliffRock, sageCol, scrubMask * 0.85);
+      vec3 bluffCol = mix(cliffRock, mix(vec3(0.18, 0.24, 0.13), vec3(0.27, 0.31, 0.17), fbm(p * 0.38)), scrubMask * 0.85);
 
       vec3 albedo = mix(sandCol, bluffCol, cliffMask);
-
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 L = normalize(uSunDir);
       vec3 H = normalize(V + L);
-
-      float NdotL = max(dot(N, L), 0.0);
-      float NdotV = max(dot(N, V), 0.001);
-      float NdotH = max(dot(N, H), 0.0);
+      float NdotL = max(dot(N, L), 0.0), NdotV = max(dot(N, V), 0.001), NdotH = max(dot(N, H), 0.0);
 
       vec3 sunCol = sunLightColor(L);
       vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.65), L, uTime, false) * 0.55;
-
-      // Analytical Scripps Pier cast shadow on the beach sand!
       float pShad = pierShadowFactor(vWorldPos, L);
-
       vec3 col = albedo * (skyAmb + sunCol * NdotL * 0.74 * pShad);
 
-      // Wet sand mirror Fresnel reflection (only on flat beach, not dry cliffs!)
       float wetMirror = smoothstep(0.30, 0.95, wet) * (1.0 - cliffMask);
-      float F0 = mix(0.02, 0.045, wetMirror);
-      float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
-      vec3 R = reflect(-V, N);
-      R.z = max(R.z, 0.02);
-      vec3 skyRefl = evalSky(R, L, uTime, false);
-      col = mix(col, skyRefl * mix(0.65, 1.0, pShad), fresnel * wetMirror * 0.88);
+      float fresnel = mix(0.02, 0.045, wetMirror) + (1.0 - mix(0.02, 0.045, wetMirror)) * pow(1.0 - NdotV, 5.0);
+      vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
+      col = mix(col, evalSky(R, L, uTime, false) * mix(0.65, 1.0, pShad), fresnel * wetMirror * 0.88);
+      col += sunCol * (pow(NdotH, mix(24.0, 260.0, wetMirror)) * mix(0.04, 1.35, wetMirror)
+           + pow(NdotH, 90.0) * smoothstep(0.78, 0.96, grain2) * (1.0 - wetMirror) * (1.0 - cliffMask) * 0.55) * NdotL * pShad;
 
-      float specWet = pow(NdotH, mix(24.0, 260.0, wetMirror)) * mix(0.04, 1.35, wetMirror) * pShad;
-      float quartzSparkle = pow(NdotH, 90.0) * smoothstep(0.78, 0.96, grain2) * (1.0 - wetMirror) * (1.0 - cliffMask) * 0.55 * pShad;
-      col += sunCol * (specWet + quartzSparkle) * NdotL;
-
-      // Residual foam scum-line left on damp sand
       if (cliffMask < 0.1 && hWater < 0.008 && foamLace > 0.05) {
         float web = 1.0 - smoothstep(0.04, 0.24, voronoiEdge(p * 3.8 + fbm(p * 1.4) * 0.8));
         float scum = smoothstep(0.06, 0.35, foamLace) * (0.35 + 0.65 * web);
         vec3 foamCol = (skyAmb * 0.85 + sunCol * (0.45 + 0.55 * NdotL * pShad)) * vec3(0.95, 0.97, 0.99);
         col = mix(col, foamCol, clamp(scum * 0.55, 0.0, 0.75));
       }
-
       float dist = length(uCamPos - vWorldPos);
-      float fog = 1.0 - exp(-dist * 0.0036);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(fog, 0.0, 0.94));
-
+      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
 
-  // =========================================================================
-  // SHADER 3: ELLEN BROWNING SCRIPPS MEMORIAL PIER (PILINGS, DECK, RAILINGS, LAB)
-  // =========================================================================
+  // --- SHADER 3: SCRIPPS PIER ---
   const pierVS = `#version 300 es
     precision highp float;
     layout(location = 0) in vec3 aPos;
     layout(location = 1) in vec3 aNorm;
-    layout(location = 2) in float aMat; // 0=concrete piling, 1=concrete beam/deck, 2=steel railing, 3=research lab/crane, 4=warm lamppost glow
-
+    layout(location = 2) in float aMat;
     uniform mat4 uVP;
-    out vec3 vWorldPos;
-    out vec3 vNormal;
-    out float vMat;
-
-    void main() {
-      vWorldPos = aPos;
-      vNormal = aNorm;
-      vMat = aMat;
-      gl_Position = uVP * vec4(aPos, 1.0);
-    }
+    out vec3 vWorldPos; out vec3 vNormal; out float vMat;
+    void main() { vWorldPos = aPos; vNormal = aNorm; vMat = aMat; gl_Position = uVP * vec4(aPos, 1.0); }
   `;
-
   const pierFS = `#version 300 es
     precision highp float;
-    in vec3 vWorldPos;
-    in vec3 vNormal;
-    in float vMat;
-
-    uniform sampler2D uSimA;
-    uniform sampler2D uSimB;
-    uniform vec3 uCamPos;
-    uniform vec3 uSunDir;
-    uniform float uTime;
-
+    in vec3 vWorldPos; in vec3 vNormal; in float vMat;
+    uniform sampler2D uSimA; uniform sampler2D uSimB;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime;
     out vec4 fragColor;
     ${COMMON_GLSL}
-
     void main() {
-      vec3 N = normalize(vNormal);
-      vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 L = normalize(uSunDir);
-      vec3 H = normalize(V + L);
-
+      vec3 N = normalize(vNormal), V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir), H = normalize(V + L);
       vec3 sunCol = sunLightColor(L);
       vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.65), L, uTime, false) * 0.58;
-
-      // Glowing coastal pier walkway lanterns (brighter at golden hour / sunset!)
       if (vMat > 3.5) {
         float sunsetBoost = 1.0 + 2.2 * (1.0 - smoothstep(0.08, 0.45, max(L.z, 0.02)));
-        vec3 lampCol = vec3(1.4, 0.95, 0.42) * sunsetBoost;
-        fragColor = vec4(acesTonemap(lampCol), 1.0);
+        fragColor = vec4(acesTonemap(vec3(1.4, 0.95, 0.42) * sunsetBoost), 1.0);
         return;
       }
-
-      // Sample ocean state around piling base for realistic dynamic wave splash wetness & mussel line!
       vec2 uv = vec2((vWorldPos.x - X_MIN) / (X_MAX - X_MIN), (vWorldPos.y - Y_MIN) / (Y_MAX - Y_MIN));
       vec4 sA = texture(uSimA, clamp(uv, 0.002, 0.998));
       vec4 sB = texture(uSimB, clamp(uv, 0.002, 0.998));
-
       float cNoise = fbm(vWorldPos.xy * 1.8 + vec2(vWorldPos.z * 2.2));
       float fineTex = valueNoise(vWorldPos.xy * 14.0 + vWorldPos.z * 11.0);
 
-      vec3 albedo;
-      float rough = 0.78;
-      float ao = 1.0;
-
+      vec3 albedo; float rough = 0.78; float ao = 1.0;
       if (vMat < 0.5) {
-        // Concrete Cylindrical Pilings: weathered coastal concrete + wet splash zone + mussel/algae tidal band!
-        vec3 dryConcrete = mix(vec3(0.66, 0.63, 0.58), vec3(0.52, 0.50, 0.46), cNoise);
-        dryConcrete *= (0.94 + 0.12 * fineTex);
-
-        // Wet splash height rises higher when waves actively slam into the piling (sB.r = foam/splash)
-        float splashZ = 1.35 + sA.r * 0.45 + sB.r * 0.95 + cNoise * 0.35;
-        float wetBand = 1.0 - smoothstep(splashZ - 0.55, splashZ + 0.45, vWorldPos.z);
-
-        // Iconic dark olive-charcoal mussel & sea-algae encrustation near the waterline!
-        float musselBand = (1.0 - smoothstep(0.65, 1.75 + cNoise * 0.4, vWorldPos.z)) * smoothstep(-14.0, 2.0, vWorldPos.x);
-        vec3 wetConcrete = dryConcrete * 0.46;
-        vec3 musselCol = mix(vec3(0.11, 0.14, 0.10), vec3(0.18, 0.17, 0.14), fineTex);
-
-        albedo = mix(dryConcrete, wetConcrete, wetBand);
-        albedo = mix(albedo, musselCol, musselBand * 0.82);
-        rough = mix(0.80, 0.18, wetBand);
-
-        // Ambient occlusion directly under the concrete pier deck & bent caps
+        vec3 dryC = mix(vec3(0.66, 0.63, 0.58), vec3(0.52, 0.50, 0.46), cNoise) * (0.94 + 0.12 * fineTex);
+        float splashZ = 1.65 + sA.r * 0.45 + sB.r * 1.45 + cNoise * 0.35;
+        float wetBand = 1.0 - smoothstep(splashZ - 0.55, splashZ + 0.55, vWorldPos.z);
+        float musselBand = (1.0 - smoothstep(0.75, 1.85 + cNoise * 0.4, vWorldPos.z)) * smoothstep(-14.0, 2.0, vWorldPos.x);
+        albedo = mix(mix(dryC, dryC * 0.44, wetBand), mix(vec3(0.11, 0.14, 0.10), vec3(0.18, 0.17, 0.14), fineTex), musselBand * 0.82);
+        rough = mix(0.80, 0.16, wetBand);
         ao = mix(0.45, 1.0, smoothstep(5.45, 3.6, vWorldPos.z));
       } else if (vMat < 1.5) {
-        // Pier Deck Slab, Bent Caps & Longitudinal Concrete Girders
         vec3 deckCol = mix(vec3(0.70, 0.68, 0.63), vec3(0.56, 0.54, 0.50), cNoise);
-        // Subtle expansion joint seams every 6.8m along the pier deck
         float seam = smoothstep(0.05, 0.0, abs(fract((vWorldPos.x - BENT_START_X) / BENT_SPACING) - 0.5));
-        deckCol *= (1.0 - 0.22 * seam);
-        albedo = deckCol;
-        rough = 0.72;
-        // Underside of deck catches soft turquoise bounce light from breaking ocean below!
+        albedo = deckCol * (1.0 - 0.22 * seam); rough = 0.72;
         if (N.z < -0.3) ao = 0.58;
       } else if (vMat < 2.5) {
-        // Coastal Galvanized/Weathered Steel Safety Railings & Lamppost Poles
-        albedo = vec3(0.32, 0.36, 0.40);
-        rough = 0.36;
+        albedo = vec3(0.32, 0.36, 0.40); rough = 0.36;
       } else {
-        // Scripps Research Shack / Ocean Instrumentation Booth (classic Scripps slate-blue/cream & yellow hoist)
-        albedo = vWorldPos.z > 8.6 ? vec3(0.86, 0.64, 0.16) : vec3(0.78, 0.80, 0.81);
-        rough = 0.52;
+        albedo = vWorldPos.z > 8.6 ? vec3(0.86, 0.64, 0.16) : vec3(0.78, 0.80, 0.81); rough = 0.52;
       }
 
-      float NdotL = max(dot(N, L), 0.0);
-      float NdotH = max(dot(N, H), 0.0);
-      float NdotV = max(dot(N, V), 0.001);
-
-      // Soft turquoise ocean bounce light illuminating the underside of Scripps Pier!
-      float oceanBounce = max(0.0, -N.z * 0.5 + 0.5) * 0.22;
-      vec3 bounceCol = vec3(0.08, 0.30, 0.34) * (0.4 + 0.6 * max(L.z, 0.1));
-
-      // Self-shadowing under the deck for upper pilings
+      float NdotL = max(dot(N, L), 0.0), NdotH = max(dot(N, H), 0.0), NdotV = max(dot(N, V), 0.001);
       float underDeckShad = (vMat < 0.5 && vWorldPos.z < PIER_DECK_Z - 0.1) ? pierShadowFactor(vWorldPos, L) : 1.0;
-
-      vec3 col = albedo * (skyAmb * ao + bounceCol * oceanBounce + sunCol * NdotL * 0.78 * underDeckShad);
-
-      // Wet concrete / steel specular sheen
-      float specPow = mix(220.0, 22.0, rough);
-      float specStr = mix(0.95, 0.08, rough);
-      col += sunCol * pow(NdotH, specPow) * specStr * NdotL * underDeckShad;
-
-      // Subtle Fresnel sky sheen on glistening wet pilings
+      vec3 bounceCol = vec3(0.08, 0.32, 0.36) * (0.4 + 0.6 * max(L.z, 0.1));
+      vec3 col = albedo * (skyAmb * ao + bounceCol * max(0.0, -N.z * 0.5 + 0.5) * 0.24 + sunCol * NdotL * 0.78 * underDeckShad);
+      col += sunCol * pow(NdotH, mix(220.0, 22.0, rough)) * mix(0.95, 0.08, rough) * NdotL * underDeckShad;
       if (vMat < 0.5 && rough < 0.4) {
         float fr = 0.04 + 0.96 * pow(1.0 - NdotV, 5.0);
-        vec3 R = reflect(-V, N);
-        R.z = max(R.z, 0.02);
+        vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
         col = mix(col, evalSky(R, L, uTime, false), fr * (1.0 - rough) * 0.45);
       }
-
       float dist = length(uCamPos - vWorldPos);
-      float fog = 1.0 - exp(-dist * 0.0036);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(fog, 0.0, 0.94));
-
+      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
 
-  // =========================================================================
-  // SHADER 4: 3D BREAKING OCEAN WITH CROSS-SWELL INTERFERENCE, BARRELS & SHADOWS
-  // =========================================================================
+  // --- SHADER 4: MAIN OCEAN SURFACE, SWASH, BACKWASH, RIPPLES & FOAM ---
   const oceanVS = `#version 300 es
     precision highp float;
     layout(location = 0) in vec2 aGrid;
     uniform mat4 uVP;
-    uniform sampler2D uSimA;
-    uniform sampler2D uSimB;
-    uniform float uTime;
-    uniform float uSlope;
-    uniform float uH1;
-    uniform float uH2;
-    uniform float uCrossRad;
-    uniform float uPeriod;
-    uniform float uWind;
+    uniform sampler2D uSimA; uniform sampler2D uSimB;
+    uniform float uTime; uniform float uSlope; uniform float uH1; uniform float uH2;
+    uniform float uCrossRad; uniform float uPeriod; uniform float uWind;
 
-    out vec3 vWorldPos;
-    out vec3 vNormal;
-    out vec4 vSimA;
-    out vec4 vSimB;
-    out float vSlopeX;
-    out float vCrestThin;
-
+    out vec3 vWorldPos; out vec3 vNormal; out vec4 vSimA; out vec4 vSimB; out float vHollow;
     ${COMMON_GLSL}
 
-    // Deep-ocean analytical dual cross-swell Gerstner field (matches PDE wave-maker interference!)
     vec3 evalDeepGerstner(vec2 p, float t) {
       float omega1 = 2.0 * PI / uPeriod;
-      float omega2 = 2.0 * PI / (uPeriod * 0.76);
+      float omega2 = 2.0 * PI / (uPeriod * 0.74);
       float k1 = omega1 * omega1 / G_ACC;
       float k2 = omega2 * omega2 / G_ACC;
-
-      float ang1 = uCrossRad * 0.5 + 0.04;
-      float ang2 = -uCrossRad * 0.5 + 0.04;
-
-      float setEnv1 = 0.84 + 0.24 * sin(0.19 * omega1 * t + 0.018 * p.x + 0.014 * p.y);
-      float setEnv2 = 0.86 + 0.22 * cos(0.16 * omega2 * t - 0.020 * p.y + 0.8);
+      float ang1 = uCrossRad * 0.5 + 0.05;
+      float ang2 = -uCrossRad * 0.5 + 0.05;
 
       vec2 dirs[4];
       dirs[0] = vec2(cos(ang1), sin(ang1));
       dirs[1] = vec2(cos(ang2), sin(ang2));
       dirs[2] = normalize(vec2(0.94, -0.34));
       dirs[3] = normalize(vec2(0.86, 0.51));
-
-      float ks[4];
-      ks[0] = k1;
-      ks[1] = k2;
-      ks[2] = k2 * 1.42;
-      ks[3] = k1 * 2.85;
-
-      float ws[4];
-      ws[0] = omega1;
-      ws[1] = omega2;
-      ws[2] = omega2 * 1.24;
-      ws[3] = sqrt(G_ACC * ks[3]);
-
+      float ks[4]; ks[0] = k1; ks[1] = k2; ks[2] = k2 * 1.42; ks[3] = k1 * 2.85;
+      float ws[4]; ws[0] = omega1; ws[1] = omega2; ws[2] = omega2 * 1.24; ws[3] = sqrt(G_ACC * ks[3]);
       float amps[4];
-      amps[0] = 0.36 * uH1 * setEnv1;
-      amps[1] = 0.36 * uH2 * setEnv2;
-      amps[2] = 0.06 * (uH1 + uH2) * (0.4 + 0.6 * uWind);
-      amps[3] = 0.045 * (uH1 + 0.5 * uH2) * (0.4 + 0.6 * uWind);
-
-      float phOff[4];
-      phOff[0] = 0.0;
-      phOff[1] = 1.15;
-      phOff[2] = 2.3;
-      phOff[3] = 3.7;
+      amps[0] = 0.34 * uH1;
+      amps[1] = 0.34 * uH2;
+      amps[2] = 0.055 * (uH1 + uH2) * (0.4 + 0.6 * uWind);
+      amps[3] = 0.04 * (uH1 + 0.5 * uH2) * (0.4 + 0.6 * uWind);
+      float phOff[4]; phOff[0] = 0.0; phOff[1] = 1.15; phOff[2] = 2.3; phOff[3] = 3.7;
 
       vec3 disp = vec3(0.0);
       for (int i = 0; i < 4; i++) {
-        float k = ks[i];
-        float a = amps[i];
-        float ph = k * dot(dirs[i], p) + ws[i] * t + phOff[i];
-        float Q = min(0.55, 0.34 / max(0.01, k * a * 4.0));
-        disp.xy -= dirs[i] * (Q * a * sin(ph));
-        disp.z += a * cos(ph);
+        float ph = ks[i] * dot(dirs[i], p) + ws[i] * t + phOff[i];
+        float Q = min(0.55, 0.34 / max(0.01, ks[i] * amps[i] * 4.0));
+        disp.xy -= dirs[i] * (Q * amps[i] * sin(ph));
+        disp.z += amps[i] * cos(ph);
       }
       return disp;
     }
 
-    void evalOceanPoint(vec2 p, out vec3 outPos, out vec4 outSimA, out vec4 outSimB, out float outSlopeX, out float outCrestThin) {
+    void evalOceanPoint(vec2 p, out vec3 outPos, out vec4 outSimA, out vec4 outSimB, out float outHollow) {
       vec2 uv = vec2((p.x - X_MIN) / (X_MAX - X_MIN), (p.y - Y_MIN) / (Y_MAX - Y_MIN));
-
-      float blendX = smoothstep(X_MAX - 9.0, X_MAX - 0.5, p.x);
-      float blendYLow = smoothstep(Y_MIN + 8.0, Y_MIN + 0.5, p.y);
-      float blendYHigh = smoothstep(Y_MAX - 8.0, Y_MAX - 0.5, p.y);
-      float farBlend = clamp(max(blendX, max(blendYLow, blendYHigh)), 0.0, 1.0);
-
-      vec2 uvClamped = clamp(uv, vec2(0.002), vec2(0.998));
-      vec4 sA = texture(uSimA, uvClamped);
-      vec4 sB = texture(uSimB, uvClamped);
+      float farBlend = clamp(max(smoothstep(X_MAX - 9.0, X_MAX - 0.5, p.x),
+                       max(smoothstep(Y_MIN + 8.0, Y_MIN + 0.5, p.y), smoothstep(Y_MAX - 8.0, Y_MAX - 0.5, p.y))), 0.0, 1.0);
+      vec4 sA = texture(uSimA, clamp(uv, vec2(0.002), vec2(0.998)));
+      vec4 sB = texture(uSimB, clamp(uv, vec2(0.002), vec2(0.998)));
 
       float zb0 = laJollaTerrain(p, uSlope);
       float hPde = sA.r;
-      float etaPde = seabed(p, uSlope) + hPde;
+      float hollow = sA.a * (1.0 - farBlend);
+      // Drop ocean plane slightly inside hollow barrel footprint so the 3D barrel cavity is 100% OPEN AIR!
+      float etaPde = seabed(p, uSlope) + hPde - hollow * 0.42;
 
-      vec3 gDisp = evalDeepGerstner(p, uTime);
-      float deepDepth = max(0.0, -zb0);
-      float deepAmpMask = smoothstep(0.15, 2.4, deepDepth);
-      gDisp *= deepAmpMask;
-
+      vec3 gDisp = evalDeepGerstner(p, uTime) * smoothstep(0.15, 2.4, max(0.0, -zb0));
       float eta = mix(etaPde, gDisp.z, farBlend);
       float hLoc = mix(hPde, max(0.0, gDisp.z - zb0), farBlend);
-      // Clip ocean cleanly against Point La Jolla headland outside PDE domain
       if (farBlend > 0.2 && zb0 > gDisp.z + 0.05) hLoc = 0.0;
-      vec2 xyDisp = gDisp.xy * farBlend;
 
-      // Cross-shore slope for dramatic 3D overhanging plunging barrels!
-      float du = 1.0 / 151.0;
-      float hR = texture(uSimA, clamp(uv + vec2(du, 0.0), 0.002, 0.998)).r;
-      float hL = texture(uSimA, clamp(uv - vec2(du, 0.0), 0.002, 0.998)).r;
-      float dxStep = (X_MAX - X_MIN) * du;
-      float etaR = seabed(p + vec2(dxStep, 0.0), uSlope) + hR;
-      float etaL = seabed(p - vec2(dxStep, 0.0), uSlope) + hL;
-      float slopeX = (etaR - etaL) / (2.0 * dxStep) * (1.0 - farBlend);
-
-      float effH = max(0.65, length(vec2(uH1, uH2)));
-      float curlAmt = sA.a * (1.0 - farBlend);
-      float crestNorm = clamp((eta + 0.14) / max(0.42, effH * 0.78), 0.0, 1.45);
-      float lipPitch = pow(clamp(crestNorm, 0.0, 1.32), 1.62) * smoothstep(-0.12, 0.20, slopeX);
-      float hollowScoop = sin(clamp(crestNorm, 0.0, 1.0) * PI) * smoothstep(0.05, 0.30, slopeX);
-      float scaleH = clamp(effH, 0.60, 2.35);
-
-      // Dramatic hollow curling barrel + forward-thrown ballistic plunging lip!
-      float dxCurl = -curlAmt * (1.72 * lipPitch - 0.28 * hollowScoop) * scaleH;
-      float tipDrop = pow(clamp(crestNorm - 0.48, 0.0, 1.1), 1.55) * curlAmt;
-      float dzCurl = curlAmt * (0.46 * lipPitch - 0.82 * tipDrop) * scaleH;
-
-      // C1-smooth shoreline micro-lift (zero z-fighting, zero normal discontinuity)
-      float zFinal = eta + dzCurl + 0.004 * smoothstep(0.0, 0.016, hLoc);
-
-      outPos = vec3(p.x + xyDisp.x + dxCurl, p.y + xyDisp.y, zFinal);
-      outSimA = vec4(hLoc, sA.g * (1.0 - farBlend), sA.b * (1.0 - farBlend), curlAmt);
+      float zFinal = eta + 0.004 * smoothstep(0.0, 0.016, hLoc);
+      outPos = vec3(p.x + gDisp.x * farBlend, p.y + gDisp.y * farBlend, zFinal);
+      outSimA = vec4(hLoc, sA.g * (1.0 - farBlend), sA.b * (1.0 - farBlend), 0.0);
       outSimB = vec4(sB.r * (1.0 - farBlend), sB.g * (1.0 - farBlend), sB.b, sB.a * (1.0 - farBlend));
-      outSlopeX = slopeX;
-      outCrestThin = clamp(lipPitch * (0.50 + 1.05 * curlAmt) + smoothstep(0.16, 0.62, eta / effH) * 0.48, 0.0, 1.35);
+      outHollow = hollow;
     }
 
     void main() {
-      vec3 P, Px, Py;
-      vec4 sA, sB, dA, dB;
-      float sl, ct, dSl, dCt;
-
-      evalOceanPoint(aGrid, P, sA, sB, sl, ct);
-
-      float eps = aGrid.x < 52.0 ? 0.24 : 0.72;
-      evalOceanPoint(aGrid + vec2(eps, 0.0), Px, dA, dB, dSl, dCt);
-      evalOceanPoint(aGrid + vec2(0.0, eps), Py, dA, dB, dSl, dCt);
-
-      vec3 N = normalize(cross(Px - P, Py - P));
-      if (N.z < -0.65) {
-        N = normalize(mix(N, vec3(-1.0, 0.0, 0.18), 0.38));
-      }
-
-      vWorldPos = P;
-      vNormal = N;
-      vSimA = sA;
-      vSimB = sB;
-      vSlopeX = sl;
-      vCrestThin = ct;
-
+      vec3 P, Px, Py; vec4 sA, sB, dA, dB; float hol, dH;
+      evalOceanPoint(aGrid, P, sA, sB, hol);
+      float eps = aGrid.x < 52.0 ? 0.26 : 0.75;
+      evalOceanPoint(aGrid + vec2(eps, 0.0), Px, dA, dB, dH);
+      evalOceanPoint(aGrid + vec2(0.0, eps), Py, dA, dB, dH);
+      vNormal = normalize(cross(Px - P, Py - P));
+      vWorldPos = P; vSimA = sA; vSimB = sB; vHollow = hol;
       gl_Position = uVP * vec4(P, 1.0);
     }
   `;
 
   const oceanFS = `#version 300 es
     precision highp float;
-    in vec3 vWorldPos;
-    in vec3 vNormal;
-    in vec4 vSimA;
-    in vec4 vSimB;
-    in float vSlopeX;
-    in float vCrestThin;
-
-    uniform vec3 uCamPos;
-    uniform vec3 uSunDir;
-    uniform float uTime;
-    uniform float uSlope;
-    uniform float uWind;
-
+    in vec3 vWorldPos; in vec3 vNormal; in vec4 vSimA; in vec4 vSimB; in float vHollow;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime; uniform float uSlope; uniform float uWind;
     out vec4 fragColor;
     ${COMMON_GLSL}
 
-    // Multi-scale Capillary-Gravity Ripple Normal Perturbation
-    // Exact dispersion: omega^2 = (g*k + (gamma/rho)*k^3) * tanh(k*h)
-    vec3 evalRippleNormal(vec2 p, vec2 vel, float h, float slopeX, float ripAg, float dist) {
+    vec3 evalRippleNormal(vec2 p, vec2 vel, float h, float ripAg, float dist) {
       float detailFade = 1.0 / (1.0 + dist * 0.020);
       float gammaOverRho = 0.000071;
-
       float cycle = 3.2;
-      float p0 = fract(uTime / cycle);
-      float p1 = fract(p0 + 0.5);
-      float blendFlow = abs(2.0 * p0 - 1.0);
-      vec2 adv0 = p - vel * (p0 * cycle * 0.42);
-      vec2 adv1 = p - vel * (p1 * cycle * 0.42);
-
+      float p0 = fract(uTime / cycle), p1 = fract(p0 + 0.5), blendFlow = abs(2.0 * p0 - 1.0);
+      vec2 adv0 = p - vel * (p0 * cycle * 0.42), adv1 = p - vel * (p1 * cycle * 0.42);
       vec2 grad = vec2(0.0);
 
       vec2 dirs[6];
-      dirs[0] = normalize(vec2(1.0, 0.30));
-      dirs[1] = normalize(vec2(0.90, -0.44));
-      dirs[2] = normalize(vec2(0.65, 0.76));
-      dirs[3] = normalize(vec2(-0.48, 0.88));
-      dirs[4] = normalize(vec2(0.98, -0.14));
-      dirs[5] = normalize(vec2(0.32, -0.95));
-
-      float ks[6];
-      ks[0] = 3.2;
-      ks[1] = 6.8;
-      ks[2] = 14.5;
-      ks[3] = 28.0;
-      ks[4] = 56.0;
-      ks[5] = 105.0;
-
-      float baseAmps[6];
-      baseAmps[0] = 0.055;
-      baseAmps[1] = 0.045;
-      baseAmps[2] = 0.036;
-      baseAmps[3] = 0.028;
-      baseAmps[4] = 0.022;
-      baseAmps[5] = 0.016;
+      dirs[0] = normalize(vec2(1.0, 0.30)); dirs[1] = normalize(vec2(0.90, -0.44));
+      dirs[2] = normalize(vec2(0.65, 0.76)); dirs[3] = normalize(vec2(-0.48, 0.88));
+      dirs[4] = normalize(vec2(0.98, -0.14)); dirs[5] = normalize(vec2(0.32, -0.95));
+      float ks[6]; ks[0]=3.2; ks[1]=6.8; ks[2]=14.5; ks[3]=28.0; ks[4]=56.0; ks[5]=105.0;
+      float baseAmps[6]; baseAmps[0]=0.055; baseAmps[1]=0.045; baseAmps[2]=0.036; baseAmps[3]=0.028; baseAmps[4]=0.022; baseAmps[5]=0.016;
 
       float depthSafe = max(h, 0.015);
       float windFac = 0.32 + 1.15 * uWind;
@@ -1842,52 +1806,34 @@
 
       for (int i = 0; i < 6; i++) {
         float k = ks[i];
-        float kh = min(k * depthSafe, 12.0);
-        float omega = sqrt((G_ACC * k + gammaOverRho * k * k * k) * tanh(kh));
-        float phA = k * dot(dirs[i], adv0) + omega * uTime + float(i) * 2.17;
-        float phB = k * dot(dirs[i], adv1) + omega * uTime + float(i) * 2.17;
-        float dWave = mix(cos(phA), cos(phB), blendFlow);
+        float omega = sqrt((G_ACC * k + gammaOverRho * k * k * k) * tanh(min(k * depthSafe, 12.0)));
+        float dWave = mix(cos(k * dot(dirs[i], adv0) + omega * uTime + float(i) * 2.17),
+                          cos(k * dot(dirs[i], adv1) + omega * uTime + float(i) * 2.17), blendFlow);
         float amp = baseAmps[i] * windFac * (i >= 3 ? agitBoost : 1.0);
         float thinMask = (i < 2) ? smoothstep(0.02, 0.25, h) : smoothstep(0.003, 0.035, h);
         grad += dirs[i] * (dWave * amp * thinMask);
       }
 
-      // Radiating circular diffraction ripples around Scripps Pier pilings!
+      // Circular diffraction ripples radiating off Scripps Pier concrete pilings
       if (abs(p.y - PIER_Y) < 9.5 && p.x > -12.0 && p.x < 82.0) {
         float bIdx = clamp(round((p.x - BENT_START_X) / BENT_SPACING), 0.0, 13.0);
         float bx = BENT_START_X + bIdx * BENT_SPACING;
         float by = (p.y < PIER_Y) ? PILING_Y1 : PILING_Y2;
         vec2 dp = p - vec2(bx, by);
         float r = length(dp);
-        if (r > 0.35 && r < 4.8) {
-          float ringEnv = exp(-(r - 0.45) * 0.72) * (0.4 + 0.9 * ripAg);
-          float ringWave = cos(r * 13.5 - uTime * 9.5);
-          grad += (dp / r) * (ringWave * 0.14 * ringEnv);
+        if (r > 0.35 && r < 5.2) {
+          float ringEnv = exp(-(r - 0.45) * 0.68) * (0.45 + 0.95 * ripAg);
+          grad += (dp / r) * (cos(r * 13.5 - uTime * 9.5) * 0.16 * ringEnv);
         }
       }
 
-      // Parasitic capillary ripples ahead of steep breaking crests
-      float parasiticMask = smoothstep(0.09, 0.34, slopeX) * smoothstep(0.08, 0.35, h);
-      if (parasiticMask > 0.01) {
-        float pk = 38.0;
-        float pw = sqrt((G_ACC * pk + gammaOverRho * pk * pk * pk) * tanh(min(pk * depthSafe, 10.0)));
-        float paraRip = cos(pk * p.x + pw * uTime + fbm(p * 1.6) * 2.4);
-        grad.x += paraRip * 0.12 * parasiticMask;
+      // Backwash thin-film chevron shear ripples
+      float bwMask = smoothstep(0.12, 0.95, vel.x) * smoothstep(0.004, 0.025, h) * (1.0 - smoothstep(0.07, 0.22, h));
+      if (bwMask > 0.01) {
+        float c1 = sin(p.x * 26.0 + p.y * 14.0 - uTime * 9.5);
+        float c2 = sin(p.x * 26.0 - p.y * 14.0 - uTime * 9.5);
+        grad += vec2(c1 + c2, (c1 - c2) * 0.55) * 0.055 * bwMask;
       }
-
-      // Thin-film retreating backwash chevron shear ripples
-      float backwashMask = smoothstep(0.12, 0.95, vel.x) * smoothstep(0.004, 0.025, h) * (1.0 - smoothstep(0.07, 0.22, h));
-      if (backwashMask > 0.01) {
-        float chev1 = sin(p.x * 26.0 + p.y * 14.0 - uTime * 9.5);
-        float chev2 = sin(p.x * 26.0 - p.y * 14.0 - uTime * 9.5);
-        grad += vec2(chev1 + chev2, (chev1 - chev2) * 0.55) * 0.055 * backwashMask;
-      }
-
-      vec2 fbmGrad = vec2(
-        valueNoise(adv0 * 4.5 + vec2(0.08, 0.0)) - valueNoise(adv0 * 4.5 - vec2(0.08, 0.0)),
-        valueNoise(adv0 * 4.5 + vec2(0.0, 0.08)) - valueNoise(adv0 * 4.5 - vec2(0.0, 0.08))
-      ) * (0.28 * windFac * agitBoost);
-      grad += fbmGrad;
 
       grad *= detailFade;
       return normalize(vec3(-grad.x, -grad.y, 1.0));
@@ -1896,438 +1842,503 @@
     void main() {
       float h = vSimA.r;
       if (h < 0.0018) discard;
-
       vec2 vel = vSimA.gb;
-      float curlAmt = vSimA.a;
-      float foamThick = vSimB.r;
-      float foamLace = vSimB.g;
-      float ripAg = vSimB.a;
+      float foamThick = vSimB.r, foamLace = vSimB.g, ripAg = vSimB.a;
 
-      vec3 V = normalize(uCamPos - vWorldPos);
-      vec3 L = normalize(uSunDir);
+      vec3 V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir);
       float dist = length(uCamPos - vWorldPos);
-
       vec3 Ngeom = normalize(vNormal);
-      vec3 Nrip = evalRippleNormal(vWorldPos.xy, vel, h, vSlopeX, ripAg, dist);
+      vec3 Nrip = evalRippleNormal(vWorldPos.xy, vel, h, ripAg, dist);
 
       vec3 upRef = abs(Ngeom.z) < 0.92 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
       vec3 T = normalize(cross(upRef, Ngeom));
       vec3 B = cross(Ngeom, T);
       vec3 N = normalize(T * Nrip.x + B * Nrip.y + Ngeom * Nrip.z);
-
       float foamCoverEst = clamp(foamThick * 0.95 + foamLace * 0.35, 0.0, 1.0);
       N = normalize(mix(N, Ngeom, foamCoverEst * 0.42));
 
       float NdotV = max(dot(N, V), 0.002);
       float pShad = pierShadowFactor(vWorldPos, L);
+      // Darken trough floor slightly underneath an overhanging hollow barrel (barrel cavity shadow!)
+      float barrelShad = 1.0 - 0.52 * clamp(vHollow, 0.0, 1.0);
 
-      // 1. Schlick-Fresnel Reflection
       float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
-      vec3 R = reflect(-V, N);
-      R.z = max(R.z, 0.015);
-      vec3 skyRefl = evalSky(R, L, uTime, false) * mix(0.62, 1.0, pShad);
+      vec3 R = reflect(-V, N); R.z = max(R.z, 0.015);
+      vec3 skyRefl = evalSky(R, L, uTime, false) * mix(0.62, 1.0, pShad) * mix(0.55, 1.0, barrelShad);
 
-      // 2. Underwater Refraction, Caustics & Beer-Lambert Absorption
-      vec2 refrOffset = N.xy * min(h * 0.38, 0.65);
-      vec2 bedPos = vWorldPos.xy + refrOffset;
-      float bedNoise = fbm(bedPos * 0.35);
-      vec3 bedSand = mix(vec3(0.48, 0.43, 0.33), vec3(0.30, 0.28, 0.22), bedNoise);
-
+      vec2 bedPos = vWorldPos.xy + N.xy * min(h * 0.38, 0.65);
+      vec3 bedSand = mix(vec3(0.48, 0.43, 0.33), vec3(0.30, 0.28, 0.22), fbm(bedPos * 0.35));
       float caust = waterCaustics(bedPos, uTime);
-      float caustFade = exp(-h * 0.85) * (1.0 - foamCoverEst * 0.85) * max(L.z, 0.15) * pShad;
       vec3 sunCol = sunLightColor(L);
-      vec3 litBed = bedSand * (0.42 + 0.85 * max(L.z, 0.1) * sunCol * 0.45 * pShad) + sunCol * caust * caustFade * 0.58;
+      vec3 litBed = bedSand * (0.42 + 0.85 * max(L.z, 0.1) * sunCol * 0.45 * pShad * barrelShad)
+                  + sunCol * caust * exp(-h * 0.85) * (1.0 - foamCoverEst * 0.85) * max(L.z, 0.15) * pShad * barrelShad * 0.58;
 
-      float opticalPath = h / max(0.32, NdotV);
-      vec3 sigma = vec3(0.68, 0.21, 0.15);
-      vec3 transmittance = exp(-sigma * opticalPath * 1.45);
-
-      // Rich La Jolla Pacific blue-teal deep ocean -> bright jade shallow surf
+      vec3 transmittance = exp(-vec3(0.68, 0.21, 0.15) * (h / max(0.32, NdotV)) * 1.45);
       vec3 deepScatter = mix(vec3(0.010, 0.072, 0.125), vec3(0.018, 0.155, 0.185), smoothstep(0.0, 0.6, max(L.z, 0.0)));
-      vec3 shallowTint = vec3(0.035, 0.30, 0.28);
-      vec3 waterVolume = mix(shallowTint, deepScatter, smoothstep(0.35, 3.0, h)) * mix(0.68, 1.0, pShad);
+      vec3 waterVolume = mix(vec3(0.035, 0.30, 0.28), deepScatter, smoothstep(0.35, 3.0, h)) * mix(0.68, 1.0, pShad) * barrelShad;
+      vec3 waterCol = mix(mix(waterVolume, litBed, transmittance), skyRefl, clamp(fresnel * 0.96, 0.0, 0.96));
 
-      vec3 refracted = mix(waterVolume, litBed, transmittance);
-
-      // 3. Luminous Emerald Subsurface Scattering (SSS) in Thin Curling Barrels & Peaky Wedges!
-      vec3 Hsss = normalize(L + N * 0.42);
-      float backLight = pow(clamp(dot(V, -Hsss), 0.0, 1.0), 2.8);
-      float grazingLight = pow(1.0 - NdotV, 2.0) * max(0.25, dot(Ngeom, L) * 0.5 + 0.5);
-      float sssMask = clamp(vCrestThin * 1.05 + curlAmt * 0.95, 0.0, 1.45) * (1.0 - foamThick * 0.62);
-      vec3 sssCol = vec3(0.03, 0.66, 0.55) * sunCol * (0.30 + 1.25 * backLight + 0.48 * grazingLight) * sssMask * mix(0.55, 1.0, pShad);
-      refracted += sssCol;
-
-      vec3 waterCol = mix(refracted, skyRefl, clamp(fresnel * 0.96, 0.0, 0.96));
-
-      // 4. Sparkling Dual-Lobe Sunlight Glints
       vec3 H = normalize(V + L);
       float NdotH = max(dot(N, H), 0.0);
-      float specTight = pow(NdotH, 620.0) * 4.0;
-      float specBroad = pow(NdotH, 64.0) * 0.34;
-      waterCol += sunCol * (specTight + specBroad) * (1.0 - foamCoverEst * 0.88) * smoothstep(0.0, 0.08, L.z) * pShad;
+      waterCol += sunCol * (pow(NdotH, 620.0) * 4.0 + pow(NdotH, 64.0) * 0.34) * (1.0 - foamCoverEst * 0.88) * smoothstep(0.0, 0.08, L.z) * pShad * barrelShad;
 
-      // 5. Dual-Layer Flow-Advected Cellular Foam (Crashing Rollers + Delicate Swash Lace + Piling Collars)
+      // Flow-advected cellular foam
       float fCycle = 3.8;
-      float fp0 = fract(uTime / fCycle);
-      float fp1 = fract(fp0 + 0.5);
-      float fBlend = abs(2.0 * fp0 - 1.0);
-      vec2 fUV0 = vWorldPos.xy - vel * (fp0 * fCycle * 0.55);
-      vec2 fUV1 = vWorldPos.xy - vel * (fp1 * fCycle * 0.55);
-
-      float vEdgeA = voronoiEdge(fUV0 * 2.2 + fbm(fUV0 * 0.7) * 0.9);
-      float vEdgeB = voronoiEdge(fUV1 * 2.2 + fbm(fUV1 * 0.7) * 0.9);
-      float cellEdge = mix(vEdgeA, vEdgeB, fBlend);
-
+      float fp0 = fract(uTime / fCycle), fp1 = fract(fp0 + 0.5), fBlend = abs(2.0 * fp0 - 1.0);
+      vec2 fUV0 = vWorldPos.xy - vel * (fp0 * fCycle * 0.55), fUV1 = vWorldPos.xy - vel * (fp1 * fCycle * 0.55);
+      float cellEdge = mix(voronoiEdge(fUV0 * 2.2 + fbm(fUV0 * 0.7) * 0.9), voronoiEdge(fUV1 * 2.2 + fbm(fUV1 * 0.7) * 0.9), fBlend);
       float fineFoam = mix(fbm(fUV0 * 5.2), fbm(fUV1 * 5.2), fBlend);
       float laceWeb = 1.0 - smoothstep(0.035, 0.21, cellEdge);
-      float microBubbles = smoothstep(0.42, 0.78, fineFoam);
-
-      float laceAlpha = smoothstep(0.06, 0.65, foamLace) * clamp(laceWeb * 0.88 + microBubbles * 0.32 * foamLace, 0.0, 1.0);
-      float thickNoise = 0.62 + 0.38 * fineFoam;
-      float thickAlpha = smoothstep(0.10, 0.60, foamThick * thickNoise + curlAmt * 0.34 * smoothstep(0.60, 1.15, vCrestThin));
-
-      // Bubbly swash leading edge
-      float swashLipFoam = smoothstep(0.002, 0.015, h) * (1.0 - smoothstep(0.022, 0.075, h))
-                         * smoothstep(-0.1, -0.75, vel.x) * (0.45 + 0.55 * laceWeb);
-
+      float laceAlpha = smoothstep(0.06, 0.65, foamLace) * clamp(laceWeb * 0.88 + smoothstep(0.42, 0.78, fineFoam) * 0.32 * foamLace, 0.0, 1.0);
+      float thickAlpha = smoothstep(0.10, 0.60, foamThick * (0.62 + 0.38 * fineFoam));
+      float swashLipFoam = smoothstep(0.002, 0.015, h) * (1.0 - smoothstep(0.022, 0.075, h)) * smoothstep(-0.1, -0.75, vel.x) * (0.45 + 0.55 * laceWeb);
       float totalFoam = clamp(max(max(thickAlpha, laceAlpha * 0.90), swashLipFoam * 0.85), 0.0, 1.0);
 
       if (totalFoam > 0.005) {
         vec3 foamN = normalize(Ngeom + vec3((fineFoam - 0.5) * 0.45, (cellEdge - 0.3) * 0.35, 0.25));
-        float fNdotL = max(dot(foamN, L), 0.0);
         vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.52;
-        vec3 foamLit = vec3(0.95, 0.97, 0.99) * (skyAmb * 0.82 + sunCol * (0.18 + 0.72 * fNdotL) * pShad);
-        float ao = mix(0.76, 1.0, smoothstep(-0.2, 0.6, foamN.z) * 0.6 + 0.4 * fineFoam);
-        foamLit *= ao;
+        vec3 foamLit = vec3(0.95, 0.97, 0.99) * (skyAmb * 0.82 + sunCol * (0.18 + 0.72 * max(dot(foamN, L), 0.0)) * pShad * barrelShad);
+        foamLit *= mix(0.76, 1.0, smoothstep(-0.2, 0.6, foamN.z) * 0.6 + 0.4 * fineFoam);
         waterCol = mix(waterCol, foamLit, totalFoam);
       }
 
-      float edgeAlpha = smoothstep(0.002, 0.024, h);
-      edgeAlpha = max(edgeAlpha, totalFoam * smoothstep(0.0018, 0.010, h));
-
-      float fog = 1.0 - exp(-dist * 0.0036);
-      waterCol = mix(waterCol, fogColorAt(vWorldPos - uCamPos, L), clamp(fog, 0.0, 0.98));
-
+      float edgeAlpha = max(smoothstep(0.002, 0.024, h), totalFoam * smoothstep(0.0018, 0.010, h));
+      waterCol = mix(waterCol, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.98));
       fragColor = vec4(acesTonemap(waterCol), clamp(edgeAlpha, 0.0, 1.0));
     }
   `;
 
-  // =========================================================================
-  // SHADER 5: 3D BALLISTIC SPRAY, PLUNGING SPLASH & PIER COLLISION MIST
-  // =========================================================================
-  const sprayVS = `#version 300 es
+  // --- SHADER 5: TRUE 3D HOLLOW BARRELING WAVE SHELL (DOUBLE-SIDED EMERALD SSS + LIP CURTAIN!) ---
+  const barrelVS = `#version 300 es
     precision highp float;
     layout(location = 0) in vec3 aPos;
-    layout(location = 1) in float aLifeFrac;
-    layout(location = 2) in float aSize;
-    layout(location = 3) in float aKind;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 aData; // s, curl, lipFoam, waveH
 
     uniform mat4 uVP;
-    uniform vec3 uCamPos;
-    uniform float uViewportH;
-
-    out float vLifeFrac;
-    out float vKind;
-    out vec3 vWorldPos;
-
+    out vec3 vWorldPos; out vec3 vNormal; out vec4 vData;
     void main() {
-      vLifeFrac = aLifeFrac;
-      vKind = aKind;
       vWorldPos = aPos;
-      if (aLifeFrac <= 0.0 || aLifeFrac >= 1.0) {
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        gl_PointSize = 0.0;
-        return;
-      }
+      vNormal = aNorm;
+      vData = aData;
       gl_Position = uVP * vec4(aPos, 1.0);
-      float dist = max(1.0, length(uCamPos - aPos));
-      float grow = aKind > 0.5 ? (1.0 + aLifeFrac * 2.3) : (1.0 - 0.32 * aLifeFrac);
-      gl_PointSize = clamp((aSize * grow * uViewportH * 0.68) / dist, 1.5, 108.0);
     }
   `;
 
-  const sprayFS = `#version 300 es
+  const barrelFS = `#version 300 es
     precision highp float;
-    in float vLifeFrac;
-    in float vKind;
-    in vec3 vWorldPos;
-
-    uniform vec3 uCamPos;
-    uniform vec3 uSunDir;
-    uniform float uTime;
-
+    in vec3 vWorldPos; in vec3 vNormal; in vec4 vData;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime; uniform float uWind;
     out vec4 fragColor;
     ${COMMON_GLSL}
 
     void main() {
-      vec2 c = gl_PointCoord * 2.0 - 1.0;
-      float r2 = dot(c, c);
-      if (r2 > 1.0) discard;
+      float s = vData.x;       // 0=shoreward toe, 0.28=inner concave wall, 0.52=falling lip tip, 0.72=crest shoulder, 1=seaward toe
+      float curl = vData.y;
+      float lipFoam = vData.z;
+      float waveH = vData.w;
 
-      float fadeIn = smoothstep(0.0, 0.10, vLifeFrac);
-      float fadeOut = 1.0 - smoothstep(0.32, 1.0, vLifeFrac);
-      float lifeAlpha = fadeIn * fadeOut;
+      if (waveH < 0.08) discard;
+
+      // Seamless alpha feathering at shoreward/seaward toes so barrel melts invisibly into ocean surface!
+      float toeAlpha = smoothstep(0.0, 0.14, s) * smoothstep(1.0, 0.84, s) * smoothstep(0.08, 0.32, waveH);
+      if (toeAlpha < 0.01) discard;
+
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L = normalize(uSunDir);
+      float dist = length(uCamPos - vWorldPos);
+
+      // Handle both outer sunlit wave arch and concave inner barrel tunnel cleanly!
+      vec3 Ngeom = normalize(vNormal);
+      if (!gl_FrontFacing) Ngeom = -Ngeom;
+
+      // Flowing water striations & capillary streaks dragged UP the concave face & OVER the falling lip!
+      vec2 streakUV = vec2(vWorldPos.y * 1.4, s * 16.0 - uTime * 3.4);
+      float stria = fbm(streakUV * vec2(1.0, 0.55));
+      float rip1 = sin(s * 55.0 - uTime * 11.0 + stria * 3.2) * 0.07;
+      float rip2 = sin(vWorldPos.y * 6.5 + s * 22.0 - uTime * 6.0) * 0.045;
+
+      vec3 upRef = abs(Ngeom.z) < 0.90 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+      vec3 T = normalize(cross(upRef, Ngeom));
+      vec3 B = cross(Ngeom, T);
+      vec3 N = normalize(Ngeom + T * rip2 + B * (rip1 + (stria - 0.5) * 0.18));
+
+      float NdotV = max(dot(N, V), 0.002);
+      float NdotL = max(dot(N, L), 0.0);
+      float pShad = pierShadowFactor(vWorldPos, L);
+
+      // Identify anatomical zones of the 3D barrel!
+      float isInnerTube = smoothstep(0.14, 0.30, s) * (1.0 - smoothstep(0.46, 0.56, s));
+      float isLipZone = exp(-pow((s - 0.53) / 0.10, 2.0));
+      float isCrestArch = exp(-pow((s - 0.62) / 0.18, 2.0));
+
+      // 1. Rich Translucent Pacific Ocean Body + Luminous Emerald-Jade Subsurface Scattering!
+      vec3 deepWater = vec3(0.010, 0.095, 0.145);
+      vec3 innerTubeCol = vec3(0.012, 0.24, 0.25); // cool shadowed aqua inside the hollow barrel
+      vec3 baseWater = mix(deepWater, innerTubeCol, isInnerTube * 0.85);
+
+      // Glowing sunlit emerald translucency right through the thin overhanging roof & falling lip!!
+      vec3 sunCol = sunLightColor(L);
+      float backScatter = pow(clamp(dot(V, -normalize(L + N * 0.38)), 0.0, 1.0), 2.4);
+      float thinWall = clamp(isLipZone * 1.25 + isCrestArch * 0.75 + isInnerTube * 0.55, 0.0, 1.35) * (0.35 + 0.85 * curl);
+      vec3 emeraldGlow = vec3(0.025, 0.72, 0.56) * sunCol * (0.32 + 1.45 * backScatter + 0.42 * max(L.z, 0.15)) * thinWall * pShad;
+      vec3 bodyCol = baseWater + emeraldGlow;
+
+      // 2. Glossy Liquid Fresnel Reflection (wet glass inner barrel & sunlit outer arch!)
+      float fresnel = 0.025 + 0.975 * pow(1.0 - NdotV, 4.8);
+      vec3 R = reflect(-V, N);
+      R.z = max(R.z, 0.01);
+      vec3 skyRefl = evalSky(R, L, uTime, false) * mix(0.55, 1.0, pShad);
+      // Inside the hollow barrel, darken sky reflection slightly for dramatic cave-like contrast!
+      skyRefl *= mix(1.0, 0.52, isInnerTube * curl);
+
+      vec3 col = mix(bodyCol, skyRefl, clamp(fresnel * 0.92, 0.0, 0.92));
+
+      // Crisp specular highlight rolling over the glossy lip arch
+      vec3 H = normalize(V + L);
+      float NdotH = max(dot(N, H), 0.0);
+      col += sunCol * (pow(NdotH, 420.0) * 3.4 + pow(NdotH, 48.0) * 0.28) * pShad;
+
+      // 3. Torn Whitewater Lip Edge, Tumbling Foam Curtain & Falling Water Ribbons!
+      float foamNoise = fbm(vec2(vWorldPos.y * 1.9, s * 14.0 - uTime * 4.5));
+      float cellWeb = 1.0 - smoothstep(0.04, 0.24, voronoiEdge(vec2(vWorldPos.y * 2.2, s * 12.0 - uTime * 3.8)));
+
+      // Leading falling lip edge churns into thick bright aerated whitewater + trailing foam streaks!
+      float lipEdgeFoam = isLipZone * clamp(curl * 0.95 + lipFoam * 0.95, 0.0, 1.2) * (0.48 + 0.72 * foamNoise);
+      float rollerFoam = smoothstep(0.32, 0.74, s) * lipFoam * (0.42 + 0.75 * foamNoise);
+      float faceStreaks = isInnerTube * curl * smoothstep(0.55, 0.85, stria) * cellWeb * 0.48;
+      float totalFoam = clamp(max(max(lipEdgeFoam, rollerFoam), faceStreaks), 0.0, 1.0);
+
+      if (totalFoam > 0.01) {
+        vec3 foamN = normalize(N + vec3((foamNoise - 0.5) * 0.5, (cellWeb - 0.4) * 0.4, 0.25));
+        vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.55;
+        vec3 foamLit = vec3(0.96, 0.98, 1.0) * (skyAmb * 0.85 + sunCol * (0.22 + 0.75 * max(dot(foamN, L), 0.0)) * pShad);
+        // Subtle cool-teal shadow on the underside of the curling foam lip
+        foamLit *= mix(0.74, 1.0, clamp(foamN.z * 0.5 + 0.55, 0.0, 1.0));
+        col = mix(col, foamLit, totalFoam);
+      }
+
+      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.96));
+      fragColor = vec4(acesTonemap(col), toeAlpha);
+    }
+  `;
+
+  // --- SHADER 6: 3D SCULPTED LIQUID SPLASH CURTAINS & PIER SPLASH CROWNS! ---
+  // Renders cohesive torn liquid water sheets, jagged splash fingers & backlit spray ribbons (NOT dots!)
+  const splashSheetVS = `#version 300 es
+    precision highp float;
+    layout(location = 0) in vec3 aPos;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 aData; // uCoord, vHeight[0..1], intensity, age
+
+    uniform mat4 uVP;
+    out vec3 vWorldPos; out vec3 vNormal; out vec4 vData;
+    void main() {
+      vWorldPos = aPos;
+      vNormal = aNorm;
+      vData = aData;
+      gl_Position = uVP * vec4(aPos, 1.0);
+    }
+  `;
+
+  const splashSheetFS = `#version 300 es
+    precision highp float;
+    in vec3 vWorldPos; in vec3 vNormal; in vec4 vData;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime;
+    out vec4 fragColor;
+    ${COMMON_GLSL}
+
+    void main() {
+      float u = vData.x;
+      float v = vData.y;         // 0 = solid churning liquid base, 1 = shredded flying spray fingers!
+      float intensity = vData.z;
+      float age = vData.w;
+
+      if (intensity < 0.03) discard;
+
+      // Anisotropic vertically-stretched liquid ribbon & finger erosion!
+      // Lower half = cohesive splashing water sheet; upper half = jagged torn droplets & fanning plumes!
+      vec2 flowUV = vec2(u * 2.8, v * 2.4 - uTime * 2.9);
+      float n1 = fbm(flowUV);
+      float n2 = fbm(vec2(u * 6.5, v * 3.8 - uTime * 4.4) + vec2(n1 * 0.7));
+      float holes = voronoiEdge(vec2(u * 5.2, v * 3.4 - uTime * 3.5));
+
+      // Sculpt torn serrated liquid crown profile: solid at base (v < 0.25), shredding into fingers & mist toward top!
+      float liquidDensity = (1.0 - v * 0.88) * 0.78 + n1 * 0.52 + n2 * 0.34 - (1.0 - smoothstep(0.05, 0.26, holes)) * v * 0.42;
+      float mask = smoothstep(0.46 + age * 0.14, 0.74 + age * 0.14, liquidDensity);
+      // Softly feather bottom edge into ocean & top edge into air
+      mask *= smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.76, 1.0, v)) * clamp(intensity * 1.15, 0.0, 1.0);
+      if (mask < 0.02) discard;
+
+      vec3 N = normalize(vNormal);
+      if (!gl_FrontFacing) N = -N;
+      // Add turbulent liquid surface bumpiness
+      N = normalize(N + vec3((n2 - 0.5) * 0.45, (n1 - 0.5) * 0.45, 0.15));
 
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 L = normalize(uSunDir);
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.55), L, uTime, false) * 0.55;
+      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.62;
 
-      float backScatter = pow(max(dot(-V, L), 0.0), 3.6) * 1.25;
-      vec3 sprayCol = vec3(0.96, 0.98, 1.0) * (skyAmb * 0.78 + sunCol * (0.40 + backScatter));
+      // Dense turquoise-tinted water at base -> brilliant backlit white aerated spray higher up!
+      vec3 baseAqua = vec3(0.68, 0.86, 0.88);
+      vec3 sprayWhite = vec3(0.97, 0.99, 1.0);
+      vec3 albedo = mix(baseAqua, sprayWhite, smoothstep(0.08, 0.55, v + n2 * 0.25));
 
-      float alpha;
-      if (vKind > 0.5) {
-        alpha = exp(-r2 * 2.7) * (1.0 - r2) * lifeAlpha * 0.28;
-      } else {
-        alpha = smoothstep(1.0, 0.14, r2) * lifeAlpha * 0.78;
-        sprayCol *= 1.15;
-      }
+      // Strong Mie forward backlighting makes real ocean splashes glow brilliantly in sunlight!
+      float backGlow = pow(max(dot(-V, L), 0.0), 3.2) * 1.15;
+      float NdotL = max(dot(N, L), 0.0);
+      vec3 col = albedo * (skyAmb * 0.82 + sunCol * (0.34 + 0.62 * NdotL + backGlow));
+
+      // Sparkling wet water glints on the thicker lower splash sheet
+      vec3 H = normalize(V + L);
+      col += sunCol * pow(max(dot(N, H), 0.0), 90.0) * (1.0 - v) * 0.55;
 
       float dist = length(uCamPos - vWorldPos);
-      float fog = 1.0 - exp(-dist * 0.0036);
-      sprayCol = mix(sprayCol, fogColorAt(vWorldPos - uCamPos, L), clamp(fog, 0.0, 0.9));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.92));
 
-      fragColor = vec4(acesTonemap(sprayCol), alpha);
+      fragColor = vec4(acesTonemap(col), clamp(mask * 0.92, 0.0, 0.94));
     }
   `;
 
-  let skyProg, beachProg, pierProg, oceanProg, sprayProg;
+  // --- SHADER 7: VELOCITY-STRETCHED LIQUID SPRAY STREAKS (INSTANCED QUADS, NEVER POLKA DOTS!) ---
+  const streakVS = `#version 300 es
+    precision highp float;
+    layout(location = 0) in vec2 aCorner; // quad [-1..1, -1..1]
+    layout(location = 1) in vec3 aPos;
+    layout(location = 2) in vec3 aVel;
+    layout(location = 3) in vec3 aMeta;   // lifeFrac, width, kind
+
+    uniform mat4 uVP;
+    uniform vec3 uCamPos;
+    out vec2 vUV; out float vLife; out float vKind; out vec3 vWorldPos;
+
+    void main() {
+      vUV = aCorner;
+      vLife = aMeta.x;
+      vKind = aMeta.z;
+      if (vLife <= 0.0 || vLife >= 1.0) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        return;
+      }
+      vec3 toCam = normalize(uCamPos - aPos);
+      float isMist = step(0.5, vKind);
+
+      vec3 axisA, axisB;
+      float w = aMeta.y;
+      float len;
+      if (isMist > 0.5) {
+        // Billowing barrel-spit mist puff
+        axisA = normalize(cross(vec3(0.0, 0.0, 1.0), toCam));
+        axisB = cross(toCam, axisA);
+        float grow = w * (1.0 + vLife * 2.2);
+        len = grow; w = grow;
+      } else {
+        // Motion-stretched liquid splash streak aligned along ballistic velocity vector!
+        float spd = length(aVel);
+        axisB = spd > 0.2 ? (aVel / spd) : vec3(0.0, 0.0, 1.0);
+        vec3 side = cross(axisB, toCam);
+        float sLen = length(side);
+        axisA = sLen > 0.01 ? (side / sLen) : vec3(1.0, 0.0, 0.0);
+        len = clamp(spd * 0.075, w * 1.6, 0.75);
+      }
+
+      vec3 worldP = aPos + axisA * (aCorner.x * w) + axisB * (aCorner.y * len);
+      vWorldPos = worldP;
+      gl_Position = uVP * vec4(worldP, 1.0);
+    }
+  `;
+
+  const streakFS = `#version 300 es
+    precision highp float;
+    in vec2 vUV; in float vLife; in float vKind; in vec3 vWorldPos;
+    uniform vec3 uCamPos; uniform vec3 uSunDir; uniform float uTime;
+    out vec4 fragColor;
+    ${COMMON_GLSL}
+    void main() {
+      float r2 = dot(vUV, vUV);
+      if (r2 > 1.0) discard;
+      float fade = smoothstep(0.0, 0.12, vLife) * (1.0 - smoothstep(0.35, 1.0, vLife));
+      vec3 V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir);
+      vec3 sunCol = sunLightColor(L);
+      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.55), L, uTime, false) * 0.58;
+      float backScatter = pow(max(dot(-V, L), 0.0), 3.4) * 1.25;
+      vec3 col = vec3(0.96, 0.98, 1.0) * (skyAmb * 0.78 + sunCol * (0.42 + backScatter));
+
+      float alpha = (vKind > 0.5)
+        ? (exp(-r2 * 2.8) * (1.0 - r2) * fade * 0.20)
+        : (smoothstep(1.0, 0.15, r2) * fade * 0.72);
+      float dist = length(uCamPos - vWorldPos);
+      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * 0.0036), 0.0, 0.9));
+      fragColor = vec4(acesTonemap(col), alpha);
+    }
+  `;
+
+  let skyProg, beachProg, pierProg, oceanProg, barrelProg, splashSheetProg, streakProg;
   try {
     skyProg = createProgram(skyVS, skyFS);
     beachProg = createProgram(beachVS, beachFS);
     pierProg = createProgram(pierVS, pierFS);
     oceanProg = createProgram(oceanVS, oceanFS);
-    sprayProg = createProgram(sprayVS, sprayFS);
+    barrelProg = createProgram(barrelVS, barrelFS);
+    splashSheetProg = createProgram(splashSheetVS, splashSheetFS);
+    streakProg = createProgram(streakVS, streakFS);
   } catch (e) {
     showError(e.message);
     return;
   }
 
   // =========================================================================
-  // 7. PROCEDURAL 3D MESH BUILDERS (OCEAN, LA JOLLA TERRAIN & SCRIPPS PIER!)
+  // 9. CREATE GPU MESHES & DYNAMIC BUFFERS
   // =========================================================================
   function createGridMesh(xs, ys) {
-    const nx = xs.length;
-    const ny = ys.length;
+    const nx = xs.length, ny = ys.length;
     const verts = new Float32Array(nx * ny * 2);
     let ptr = 0;
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        verts[ptr++] = xs[i];
-        verts[ptr++] = ys[j];
-      }
-    }
-    const idxCount = (nx - 1) * (ny - 1) * 6;
-    const indices = new Uint32Array(idxCount);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { verts[ptr++] = xs[i]; verts[ptr++] = ys[j]; }
+    const indices = new Uint32Array((nx - 1) * (ny - 1) * 6);
     let ip = 0;
     for (let j = 0; j < ny - 1; j++) {
       for (let i = 0; i < nx - 1; i++) {
-        const a = j * nx + i;
-        const b = a + 1;
-        const c = a + nx;
-        const d = c + 1;
+        const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
         indices[ip++] = a; indices[ip++] = b; indices[ip++] = d;
         indices[ip++] = a; indices[ip++] = d; indices[ip++] = c;
       }
     }
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-
-    const vbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-    const ebo = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const ebo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-
     gl.bindVertexArray(null);
-    return { vao, count: idxCount };
+    return { vao, count: indices.length };
   }
 
-  // High-res Ocean Mesh (dense across entire swash + outer breaking bar + pier zone, extending to 460m horizon)
-  const oceanXs = [];
-  for (let i = 0; i <= 210; i++) {
-    oceanXs.push(X_MIN + (i / 210) * (X_MAX - X_MIN));
-  }
-  for (let i = 1; i <= 54; i++) {
-    const t = i / 54;
-    oceanXs.push(X_MAX + Math.pow(t, 2.3) * 410.0);
-  }
-  const oceanYs = [];
-  for (let j = 0; j < 20; j++) {
-    const t = 1.0 - j / 20;
-    oceanYs.push(Y_MIN - Math.pow(t, 2.2) * 230.0);
-  }
-  for (let j = 0; j <= 136; j++) {
-    oceanYs.push(Y_MIN + (j / 136) * (Y_MAX - Y_MIN));
-  }
-  for (let j = 1; j <= 20; j++) {
-    const t = j / 20;
-    oceanYs.push(Y_MAX + Math.pow(t, 2.2) * 230.0);
-  }
-  const oceanMesh = createGridMesh(oceanXs, oceanYs);
-
-  // La Jolla Beach + Torrey Pines Bluffs + Point La Jolla Headland Mesh
-  const beachXs = [];
-  for (let i = 0; i < 36; i++) {
-    const t = 1.0 - i / 36;
-    beachXs.push(X_MIN - Math.pow(t, 1.55) * 95.0);
-  }
-  for (let i = 0; i <= 115; i++) {
-    beachXs.push(X_MIN + (i / 115) * (X_MAX - X_MIN));
-  }
-  for (let i = 1; i <= 22; i++) {
-    beachXs.push(X_MAX + i * 7.0);
-  }
-  const beachYs = [];
-  for (let j = 0; j < 24; j++) {
-    const t = 1.0 - j / 24;
-    beachYs.push(Y_MIN - Math.pow(t, 1.85) * 210.0);
-  }
-  for (let j = 0; j <= 92; j++) {
-    beachYs.push(Y_MIN + (j / 92) * (Y_MAX - Y_MIN));
-  }
-  for (let j = 1; j <= 34; j++) {
-    const t = j / 34;
-    beachYs.push(Y_MAX + Math.pow(t, 1.65) * 220.0);
-  }
-  const beachMesh = createGridMesh(beachXs, beachYs);
-
-  // --- Build Iconic Ellen Browning Scripps Memorial Pier 3D Geometry! ---
-  function buildScrippsPierMesh() {
-    const data = []; // interleaved: px, py, pz, nx, ny, nz, mat
-
-    function pushTri(a, b, c, n, mat) {
-      data.push(a[0], a[1], a[2], n[0], n[1], n[2], mat);
-      data.push(b[0], b[1], b[2], n[0], n[1], n[2], mat);
-      data.push(c[0], c[1], c[2], n[0], n[1], n[2], mat);
-    }
-
-    function addBox(x0, y0, z0, x1, y1, z1, mat) {
-      const p = [
-        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
-        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
-      ];
-      // +Z top
-      pushTri(p[4], p[5], p[6], [0, 0, 1], mat); pushTri(p[4], p[6], p[7], [0, 0, 1], mat);
-      // -Z bottom
-      pushTri(p[0], p[2], p[1], [0, 0, -1], mat); pushTri(p[0], p[3], p[2], [0, 0, -1], mat);
-      // +X
-      pushTri(p[1], p[2], p[6], [1, 0, 0], mat); pushTri(p[1], p[6], p[5], [1, 0, 0], mat);
-      // -X
-      pushTri(p[0], p[4], p[7], [-1, 0, 0], mat); pushTri(p[0], p[7], p[3], [-1, 0, 0], mat);
-      // +Y
-      pushTri(p[3], p[7], p[6], [0, 1, 0], mat); pushTri(p[3], p[6], p[2], [0, 1, 0], mat);
-      // -Y
-      pushTri(p[0], p[1], p[5], [0, -1, 0], mat); pushTri(p[0], p[5], p[4], [0, -1, 0], mat);
-    }
-
-    function addCylinder(cx, cy, zBot, zTop, radius, segs, mat) {
-      for (let s = 0; s < segs; s++) {
-        const a0 = (s / segs) * Math.PI * 2.0;
-        const a1 = ((s + 1) / segs) * Math.PI * 2.0;
-        const c0 = Math.cos(a0), s0 = Math.sin(a0);
-        const c1 = Math.cos(a1), s1 = Math.sin(a1);
-        const p00 = [cx + c0 * radius, cy + s0 * radius, zBot];
-        const p10 = [cx + c1 * radius, cy + s1 * radius, zBot];
-        const p11 = [cx + c1 * radius, cy + s1 * radius, zTop];
-        const p01 = [cx + c0 * radius, cy + s0 * radius, zTop];
-        const n0 = [c0, s0, 0];
-        const n1 = [c1, s1, 0];
-        data.push(p00[0], p00[1], p00[2], n0[0], n0[1], n0[2], mat);
-        data.push(p10[0], p10[1], p10[2], n1[0], n1[1], n1[2], mat);
-        data.push(p11[0], p11[1], p11[2], n1[0], n1[1], n1[2], mat);
-
-        data.push(p00[0], p00[1], p00[2], n0[0], n0[1], n0[2], mat);
-        data.push(p11[0], p11[1], p11[2], n1[0], n1[1], n1[2], mat);
-        data.push(p01[0], p01[1], p01[2], n0[0], n0[1], n0[2], mat);
+  // Dynamic Strip Grid Helper (for 3D Barrels, Splash Curtains & Pier Splash Crowns)
+  function createDynamicStripMesh(countGroups, nU, nV, strideFloats, byteLength) {
+    const trisPerGroup = (nU - 1) * (nV - 1) * 6;
+    const indices = new Uint32Array(countGroups * trisPerGroup);
+    let ip = 0;
+    for (let g = 0; g < countGroups; g++) {
+      const base = g * nU * nV;
+      for (let u = 0; u < nU - 1; u++) {
+        for (let v = 0; v < nV - 1; v++) {
+          const a = base + u * nV + v;
+          const b = a + 1;
+          const c = a + nV;
+          const d = c + 1;
+          indices[ip++] = a; indices[ip++] = b; indices[ip++] = d;
+          indices[ip++] = a; indices[ip++] = d; indices[ip++] = c;
+        }
       }
     }
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, byteLength, gl.DYNAMIC_DRAW);
+    const stride = strideFloats * 4;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 24);
+    const ebo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, vbo, count: indices.length };
+  }
 
-    const pierXStart = -17.5;
-    const pierXEnd = BENT_START_X + (BENT_COUNT - 1) * BENT_SPACING + 4.5; // ~82.4 m
+  const barrelMesh = createDynamicStripMesh(MAX_BARRELS, BARREL_NY, BARREL_NS, BARREL_STRIDE, barrelVertData.byteLength);
+  const splashCurtainMesh = createDynamicStripMesh(MAX_BARRELS, BARREL_NY, SPLASH_NV, SPLASH_STRIDE, splashVertData.byteLength);
+  const pierCrownMesh = createDynamicStripMesh(pilings.length, CROWN_ANG, CROWN_NV, SPLASH_STRIDE, crownVertData.byteLength);
 
-    // 1. Paired Cylindrical Concrete Pilings + Iconic Cantilevered Concrete Bent Cap Beams!
+  // Ocean & La Jolla Terrain Meshes
+  const oceanXs = [];
+  for (let i = 0; i <= 190; i++) oceanXs.push(X_MIN + (i / 190) * (X_MAX - X_MIN));
+  for (let i = 1; i <= 50; i++) oceanXs.push(X_MAX + Math.pow(i / 50, 2.3) * 410.0);
+  const oceanYs = [];
+  for (let j = 0; j < 18; j++) oceanYs.push(Y_MIN - Math.pow(1.0 - j / 18, 2.2) * 230.0);
+  for (let j = 0; j <= 120; j++) oceanYs.push(Y_MIN + (j / 120) * (Y_MAX - Y_MIN));
+  for (let j = 1; j <= 18; j++) oceanYs.push(Y_MAX + Math.pow(j / 18, 2.2) * 230.0);
+  const oceanMesh = createGridMesh(oceanXs, oceanYs);
+
+  const beachXs = [];
+  for (let i = 0; i < 34; i++) beachXs.push(X_MIN - Math.pow(1.0 - i / 34, 1.55) * 95.0);
+  for (let i = 0; i <= 105; i++) beachXs.push(X_MIN + (i / 105) * (X_MAX - X_MIN));
+  for (let i = 1; i <= 20; i++) beachXs.push(X_MAX + i * 7.5);
+  const beachYs = [];
+  for (let j = 0; j < 22; j++) beachYs.push(Y_MIN - Math.pow(1.0 - j / 22, 1.85) * 210.0);
+  for (let j = 0; j <= 86; j++) beachYs.push(Y_MIN + (j / 86) * (Y_MAX - Y_MIN));
+  for (let j = 1; j <= 32; j++) beachYs.push(Y_MAX + Math.pow(j / 32, 1.65) * 220.0);
+  const beachMesh = createGridMesh(beachXs, beachYs);
+
+  // Ellen Browning Scripps Memorial Pier 3D Mesh
+  function buildScrippsPierMesh() {
+    const data = [];
+    function pushTri(a, b, c, n, mat) {
+      data.push(a[0], a[1], a[2], n[0], n[1], n[2], mat, b[0], b[1], b[2], n[0], n[1], n[2], mat, c[0], c[1], c[2], n[0], n[1], n[2], mat);
+    }
+    function addBox(x0, y0, z0, x1, y1, z1, mat) {
+      const p = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+      pushTri(p[4],p[5],p[6],[0,0,1],mat); pushTri(p[4],p[6],p[7],[0,0,1],mat);
+      pushTri(p[0],p[2],p[1],[0,0,-1],mat); pushTri(p[0],p[3],p[2],[0,0,-1],mat);
+      pushTri(p[1],p[2],p[6],[1,0,0],mat); pushTri(p[1],p[6],p[5],[1,0,0],mat);
+      pushTri(p[0],p[4],p[7],[-1,0,0],mat); pushTri(p[0],p[7],p[3],[-1,0,0],mat);
+      pushTri(p[3],p[7],p[6],[0,1,0],mat); pushTri(p[3],p[6],p[2],[0,1,0],mat);
+      pushTri(p[0],p[1],p[5],[0,-1,0],mat); pushTri(p[0],p[5],p[4],[0,-1,0],mat);
+    }
+    function addCylinder(cx, cy, zBot, zTop, radius, segs, mat) {
+      for (let s = 0; s < segs; s++) {
+        const a0 = (s / segs) * Math.PI * 2.0, a1 = ((s + 1) / segs) * Math.PI * 2.0;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const p00=[cx+c0*radius,cy+s0*radius,zBot], p10=[cx+c1*radius,cy+s1*radius,zBot];
+        const p11=[cx+c1*radius,cy+s1*radius,zTop], p01=[cx+c0*radius,cy+s0*radius,zTop];
+        data.push(p00[0],p00[1],p00[2],c0,s0,0,mat, p10[0],p10[1],p10[2],c1,s1,0,mat, p11[0],p11[1],p11[2],c1,s1,0,mat);
+        data.push(p00[0],p00[1],p00[2],c0,s0,0,mat, p11[0],p11[1],p11[2],c1,s1,0,mat, p01[0],p01[1],p01[2],c0,s0,0,mat);
+      }
+    }
+    const pierXStart = -17.5, pierXEnd = BENT_START_X + (BENT_COUNT - 1) * BENT_SPACING + 4.5;
     for (let b = 0; b < BENT_COUNT; b++) {
       const bx = BENT_START_X + b * BENT_SPACING;
-      const zBot1 = seabed(bx, PILING_Y1, params.slope) - 1.8;
-      const zBot2 = seabed(bx, PILING_Y2, params.slope) - 1.8;
-      addCylinder(bx, PILING_Y1, zBot1, PIER_DECK_Z - 0.55, PILING_R, 18, 0.0);
-      addCylinder(bx, PILING_Y2, zBot2, PIER_DECK_Z - 0.55, PILING_R, 18, 0.0);
-
-      // Transverse Concrete Bent Cap spanning both pilings with signature Scripps cantilevered ends
+      addCylinder(bx, PILING_Y1, seabed(bx, PILING_Y1, params.slope) - 1.8, PIER_DECK_Z - 0.55, PILING_R, 18, 0.0);
+      addCylinder(bx, PILING_Y2, seabed(bx, PILING_Y2, params.slope) - 1.8, PIER_DECK_Z - 0.55, PILING_R, 18, 0.0);
       addBox(bx - 0.52, PIER_Y - PIER_HALF_W + 0.15, PIER_DECK_Z - 0.72, bx + 0.52, PIER_Y + PIER_HALF_W - 0.15, PIER_DECK_Z - 0.12, 1.0);
-      // Slight thickened concrete collar right on top of each piling
       addCylinder(bx, PILING_Y1, PIER_DECK_Z - 0.92, PIER_DECK_Z - 0.58, PILING_R * 1.18, 16, 0.0);
       addCylinder(bx, PILING_Y2, PIER_DECK_Z - 0.92, PIER_DECK_Z - 0.58, PILING_R * 1.18, 16, 0.0);
     }
-
-    // 2. Twin Longitudinal Concrete Box Girders beneath deck
     addBox(pierXStart, PILING_Y1 - 0.36, PIER_DECK_Z - 0.45, pierXEnd, PILING_Y1 + 0.36, PIER_DECK_Z - 0.02, 1.0);
     addBox(pierXStart, PILING_Y2 - 0.36, PIER_DECK_Z - 0.45, pierXEnd, PILING_Y2 + 0.36, PIER_DECK_Z - 0.02, 1.0);
-
-    // 3. Main Concrete Pier Deck Slab & Raised Side Curbs
     addBox(pierXStart, PIER_Y - PIER_HALF_W, PIER_DECK_Z - 0.04, pierXEnd, PIER_Y + PIER_HALF_W, PIER_DECK_Z + 0.28, 1.0);
-    // Side concrete curbs
     addBox(pierXStart, PIER_Y - PIER_HALF_W, PIER_DECK_Z + 0.28, pierXEnd, PIER_Y - PIER_HALF_W + 0.24, PIER_DECK_Z + 0.46, 1.0);
     addBox(pierXStart, PIER_Y + PIER_HALF_W - 0.24, PIER_DECK_Z + 0.28, pierXEnd, PIER_Y + PIER_HALF_W, PIER_DECK_Z + 0.46, 1.0);
-    // Seaward concrete end bulkhead wall
     addBox(pierXEnd - 0.35, PIER_Y - PIER_HALF_W, PIER_DECK_Z + 0.28, pierXEnd, PIER_Y + PIER_HALF_W, PIER_DECK_Z + 1.35, 1.0);
-
-    // 4. Open Metal Safety Railings (both sides of Scripps Pier!)
-    const railZ1 = PIER_DECK_Z + 0.80;
-    const railZ2 = PIER_DECK_Z + 1.12;
-    const railZ3 = PIER_DECK_Z + 1.42;
     for (const ry of [PIER_Y - PIER_HALF_W + 0.12, PIER_Y + PIER_HALF_W - 0.12]) {
-      addBox(pierXStart, ry - 0.04, railZ1, pierXEnd, ry + 0.04, railZ1 + 0.06, 2.0);
-      addBox(pierXStart, ry - 0.04, railZ2, pierXEnd, ry + 0.04, railZ2 + 0.06, 2.0);
-      addBox(pierXStart, ry - 0.05, railZ3, pierXEnd, ry + 0.05, railZ3 + 0.08, 2.0);
+      addBox(pierXStart, ry - 0.04, PIER_DECK_Z + 0.80, pierXEnd, ry + 0.04, PIER_DECK_Z + 0.86, 2.0);
+      addBox(pierXStart, ry - 0.04, PIER_DECK_Z + 1.12, pierXEnd, ry + 0.04, PIER_DECK_Z + 1.18, 2.0);
+      addBox(pierXStart, ry - 0.05, PIER_DECK_Z + 1.42, pierXEnd, ry + 0.05, PIER_DECK_Z + 1.50, 2.0);
       for (let x = pierXStart + 1.0; x <= pierXEnd - 0.5; x += 2.25) {
-        addBox(x - 0.04, ry - 0.04, PIER_DECK_Z + 0.44, x + 0.04, ry + 0.04, railZ3 + 0.04, 2.0);
+        addBox(x - 0.04, ry - 0.04, PIER_DECK_Z + 0.44, x + 0.04, ry + 0.04, PIER_DECK_Z + 1.46, 2.0);
       }
     }
-
-    // 5. Iconic Scripps Pier Walkways Lampposts (every 2 bents!)
     for (let b = 1; b < BENT_COUNT; b += 2) {
-      const lx = BENT_START_X + b * BENT_SPACING;
-      const ly = PIER_Y - PIER_HALF_W + 0.28; // Side facing camera for gorgeous visual rhythm!
+      const lx = BENT_START_X + b * BENT_SPACING, ly = PIER_Y - PIER_HALF_W + 0.28;
       addCylinder(lx, ly, PIER_DECK_Z + 0.44, PIER_DECK_Z + 4.05, 0.075, 10, 2.0);
       addBox(lx - 0.06, ly - 0.06, PIER_DECK_Z + 3.92, lx + 0.06, ly + 0.62, PIER_DECK_Z + 4.04, 2.0);
-      // Warm amber glowing lantern fixture
       addBox(lx - 0.18, ly + 0.34, PIER_DECK_Z + 3.74, lx + 0.18, ly + 0.72, PIER_DECK_Z + 3.94, 4.0);
     }
-
-    // 6. Iconic Scripps Oceanographic Research Shack, Seawater Intake & Hoist Crane near Pier End!
-    const labX0 = pierXEnd - 12.0;
-    const labX1 = pierXEnd - 4.2;
+    const labX0 = pierXEnd - 12.0, labX1 = pierXEnd - 4.2;
     addBox(labX0, PIER_Y + 0.35, PIER_DECK_Z + 0.28, labX1, PIER_Y + PIER_HALF_W - 0.25, PIER_DECK_Z + 3.10, 3.0);
-    // Overhanging flat coastal roof
     addBox(labX0 - 0.35, PIER_Y + 0.10, PIER_DECK_Z + 3.08, labX1 + 0.35, PIER_Y + PIER_HALF_W - 0.05, PIER_DECK_Z + 3.30, 2.0);
-    // Yellow Scripps oceanographic davit crane near pier tip
-    const crX = pierXEnd - 2.2;
-    const crY = PIER_Y - 1.8;
+    const crX = pierXEnd - 2.2, crY = PIER_Y - 1.8;
     addCylinder(crX, crY, PIER_DECK_Z + 0.28, PIER_DECK_Z + 3.4, 0.16, 12, 3.0);
     addBox(crX - 0.14, crY - 0.14, PIER_DECK_Z + 3.05, crX + 3.1, crY + 0.14, PIER_DECK_Z + 3.38, 3.0);
-    // Seawater intake pipe dropping vertically into the ocean
     addCylinder(labX1 + 0.6, PIER_Y + 2.0, -3.5, PIER_DECK_Z + 0.8, 0.14, 10, 2.0);
 
     const arr = new Float32Array(data);
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    const vbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
-    const stride = 7 * 4;
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
     gl.bindVertexArray(null);
     return { vao, count: arr.length / 7 };
   }
@@ -2335,27 +2346,22 @@
   const pierMesh = buildScrippsPierMesh();
   const skyVao = gl.createVertexArray();
 
-  // Dynamic GPU Spray Particle VAO/VBO
-  const particleStride = 6;
-  const particleInterleaved = new Float32Array(MAX_PARTICLES * particleStride);
-  const sprayVao = gl.createVertexArray();
-  const sprayVbo = gl.createBuffer();
-  gl.bindVertexArray(sprayVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, sprayVbo);
-  gl.bufferData(gl.ARRAY_BUFFER, particleInterleaved.byteLength, gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, particleStride * 4, 0);
-  gl.enableVertexAttribArray(1);
-  gl.vertexAttribPointer(1, 1, gl.FLOAT, false, particleStride * 4, 12);
-  gl.enableVertexAttribArray(2);
-  gl.vertexAttribPointer(2, 1, gl.FLOAT, false, particleStride * 4, 16);
-  gl.enableVertexAttribArray(3);
-  gl.vertexAttribPointer(3, 1, gl.FLOAT, false, particleStride * 4, 20);
+  // Instanced Velocity-Stretched Liquid Streak Quads
+  const streakStride = 9; // pos(3), vel(3), lifeFrac, width, kind
+  const streakInstData = new Float32Array(MAX_STREAKS * streakStride);
+  const streakVao = gl.createVertexArray(); gl.bindVertexArray(streakVao);
+  const quadVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const streakInstVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, streakInstVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, streakInstData.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, streakStride * 4, 0); gl.vertexAttribDivisor(1, 1);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, streakStride * 4, 12); gl.vertexAttribDivisor(2, 1);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, streakStride * 4, 24); gl.vertexAttribDivisor(3, 1);
   gl.bindVertexArray(null);
 
-  // =========================================================================
-  // 8. GPU SIMULATION DATA TEXTURES (RGBA16F)
-  // =========================================================================
+  // GPU Simulation Textures (RGBA16F)
   function createSimTexture(initialData) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -2366,134 +2372,82 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, NX, NY, 0, gl.RGBA, gl.FLOAT, initialData);
     return tex;
   }
-
   const simTexA = createSimTexture(texDataA);
   const simTexB = createSimTexture(texDataB);
 
   function uploadSimTextures() {
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, simTexA);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simTexA);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.FLOAT, texDataA);
-
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, simTexB);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, simTexB);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.FLOAT, texDataB);
   }
 
   // =========================================================================
-  // 9. CAMERA PRESETS (SCRIPPS PIER ON THE LEFT!) & MULTI-TOUCH ORBIT
-  //    Note: Looking seaward (+x), LEFT is +y (where Scripps Pier sits at y=+14m!)
+  // 10. CAMERA PRESETS (INCLUDING TRUE "INSIDE BARREL" VIEW!) & MULTI-TOUCH
   // =========================================================================
   const camPresets = {
-    // Classic La Jolla beach view: Scripps Pier marching straight out on the LEFT, offshore barrels breaking ahead, Point La Jolla headland beyond!
-    lajolla: { target: [16.0, 6.0, 1.4],   yaw: -2.68, pitch: 0.135, dist: 31.0, sunElev: 22, sunAzim: 106 },
-    // Intimate low view right next to Scripps Pier pilings watching swells slam & explode vertically off the concrete columns!
-    pier:    { target: [18.5, 13.5, 1.8],  yaw: -2.28, pitch: 0.11,  dist: 19.5, sunElev: 20, sunAzim: 98  },
-    // Low side-on barrel profile looking across the outer sandbar where constructive interference peaks curl & crash!
-    barrel:  { target: [23.0, 2.0, 0.9],   yaw: -1.72, pitch: 0.065, dist: 21.5, sunElev: 18, sunAzim: 92  },
-    // Elevated drone view showcasing the full cross-swell diamond interference lattice, offshore breaking wedges, & Scripps Pier!
-    aerial:  { target: [18.0, 7.0, 0.0],   yaw: -2.76, pitch: 0.64,  dist: 66.0, sunElev: 35, sunAzim: 115 },
-    // Iconic San Diego / Scripps Pier golden sunset with warm backlit spray & molten reflections!
-    sunset:  { target: [18.0, 8.0, 1.6],   yaw: -2.62, pitch: 0.12,  dist: 30.0, sunElev: 6,  sunAzim: 98  }
+    // Classic La Jolla beach view: Scripps Pier on the LEFT, hollow offshore barrels curling ahead!
+    lajolla: { target: [18.0, 5.0, 1.5],   yaw: -2.66, pitch: 0.13,  dist: 32.0, sunElev: 22, sunAzim: 106 },
+    // TRUE INSIDE BARREL PROFILE: low side-on view looking straight down the curling emerald tunnel & falling lip!
+    barrel:  { target: [21.0, 6.0, 1.2],   yaw: -1.62, pitch: 0.055, dist: 18.5, sunElev: 19, sunAzim: 92  },
+    // Intimate view alongside Scripps Pier pilings watching 3D liquid splash crowns explode up the columns!
+    pier:    { target: [20.0, 13.5, 2.0],  yaw: -2.26, pitch: 0.11,  dist: 19.0, sunElev: 20, sunAzim: 98  },
+    // Aerial view showing constructive/destructive cross-swell diamond interference & peeling barrels!
+    aerial:  { target: [20.0, 6.0, 0.0],   yaw: -2.76, pitch: 0.64,  dist: 66.0, sunElev: 35, sunAzim: 115 },
+    // Golden Hour Scripps Pier sunset with stained-glass backlit barrels!
+    sunset:  { target: [20.0, 7.0, 1.6],   yaw: -2.60, pitch: 0.115, dist: 30.0, sunElev: 6,  sunAzim: 98  }
   };
 
   const cam = {
-    target: [...camPresets.lajolla.target],
-    yaw: camPresets.lajolla.yaw,
-    pitch: camPresets.lajolla.pitch,
-    dist: camPresets.lajolla.dist,
-    goalTarget: [...camPresets.lajolla.target],
-    goalYaw: camPresets.lajolla.yaw,
-    goalPitch: camPresets.lajolla.pitch,
-    goalDist: camPresets.lajolla.dist
+    target: [...camPresets.lajolla.target], yaw: camPresets.lajolla.yaw, pitch: camPresets.lajolla.pitch, dist: camPresets.lajolla.dist,
+    goalTarget: [...camPresets.lajolla.target], goalYaw: camPresets.lajolla.yaw, goalPitch: camPresets.lajolla.pitch, goalDist: camPresets.lajolla.dist
   };
 
   function mat4Perspective(fovRad, aspect, near, far) {
-    const f = 1.0 / Math.tan(fovRad * 0.5);
-    const nf = 1.0 / (near - far);
-    return new Float32Array([
-      f / aspect, 0, 0, 0,
-      0, f, 0, 0,
-      0, 0, (far + near) * nf, -1,
-      0, 0, 2 * far * near * nf, 0
-    ]);
+    const f = 1.0 / Math.tan(fovRad * 0.5), nf = 1.0 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
   }
-
   function mat4LookAt(eye, center, up) {
-    let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
-    let len = Math.hypot(zx, zy, zz) || 1;
-    zx /= len; zy /= len; zz /= len;
-
-    let xx = up[1] * zz - up[2] * zy;
-    let xy = up[2] * zx - up[0] * zz;
-    let xz = up[0] * zy - up[1] * zx;
-    len = Math.hypot(xx, xy, xz) || 1;
-    xx /= len; xy /= len; xz /= len;
-
-    const yx = zy * xz - zz * xy;
-    const yy = zz * xx - zx * xz;
-    const yz = zx * xy - zy * xx;
-
-    return new Float32Array([
-      xx, yx, zx, 0,
-      xy, yy, zy, 0,
-      xz, yz, zz, 0,
-      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
-      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
-      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
-      1
-    ]);
+    let zx=eye[0]-center[0], zy=eye[1]-center[1], zz=eye[2]-center[2];
+    let len=Math.hypot(zx,zy,zz)||1; zx/=len; zy/=len; zz/=len;
+    let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx;
+    len=Math.hypot(xx,xy,xz)||1; xx/=len; xy/=len; xz/=len;
+    const yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+    return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1]);
   }
-
   function mat4Mul(a, b) {
     const out = new Float32Array(16);
-    for (let col = 0; col < 4; col++) {
-      for (let row = 0; row < 4; row++) {
-        out[col * 4 + row] =
-          a[row] * b[col * 4] +
-          a[4 + row] * b[col * 4 + 1] +
-          a[8 + row] * b[col * 4 + 2] +
-          a[12 + row] * b[col * 4 + 3];
-      }
-    }
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+      out[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
     return out;
   }
-
   function mat4Invert(m) {
     const inv = new Float32Array(16);
-    inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
-    inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
-    inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
-    inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
-
-    inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
-    inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
-    inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
-    inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
-
-    inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
-    inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
-    inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
-    inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
-
-    inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
-    inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
-    inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
-    inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
-
-    let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+    inv[0]=m[5]*m[10]*m[15]-m[5]*m[11]*m[14]-m[9]*m[6]*m[15]+m[9]*m[7]*m[14]+m[13]*m[6]*m[11]-m[13]*m[7]*m[10];
+    inv[4]=-m[4]*m[10]*m[15]+m[4]*m[11]*m[14]+m[8]*m[6]*m[15]-m[8]*m[7]*m[14]-m[12]*m[6]*m[11]+m[12]*m[7]*m[10];
+    inv[8]=m[4]*m[9]*m[15]-m[4]*m[11]*m[13]-m[8]*m[5]*m[15]+m[8]*m[7]*m[13]+m[12]*m[5]*m[11]-m[12]*m[7]*m[9];
+    inv[12]=-m[4]*m[9]*m[14]+m[4]*m[10]*m[13]+m[8]*m[5]*m[14]-m[8]*m[6]*m[13]-m[12]*m[5]*m[10]+m[12]*m[6]*m[9];
+    inv[1]=-m[1]*m[10]*m[15]+m[1]*m[11]*m[14]+m[9]*m[2]*m[15]-m[9]*m[3]*m[14]-m[13]*m[2]*m[11]+m[13]*m[3]*m[10];
+    inv[5]=m[0]*m[10]*m[15]-m[0]*m[11]*m[14]-m[8]*m[2]*m[15]+m[8]*m[3]*m[14]+m[12]*m[2]*m[11]-m[12]*m[3]*m[10];
+    inv[9]=-m[0]*m[9]*m[15]+m[0]*m[11]*m[13]+m[8]*m[1]*m[15]-m[8]*m[3]*m[13]-m[12]*m[1]*m[11]+m[12]*m[3]*m[9];
+    inv[13]=m[0]*m[9]*m[14]-m[0]*m[10]*m[13]-m[8]*m[1]*m[14]+m[8]*m[2]*m[13]+m[12]*m[1]*m[10]-m[12]*m[2]*m[9];
+    inv[2]=m[1]*m[6]*m[15]-m[1]*m[7]*m[14]-m[5]*m[2]*m[15]+m[5]*m[3]*m[14]+m[13]*m[2]*m[7]-m[13]*m[3]*m[6];
+    inv[6]=-m[0]*m[6]*m[15]+m[0]*m[7]*m[14]+m[4]*m[2]*m[15]-m[4]*m[3]*m[14]-m[12]*m[2]*m[7]+m[12]*m[3]*m[6];
+    inv[10]=m[0]*m[5]*m[15]-m[0]*m[7]*m[13]-m[4]*m[1]*m[15]+m[4]*m[3]*m[13]+m[12]*m[1]*m[7]-m[12]*m[3]*m[5];
+    inv[14]=-m[0]*m[5]*m[14]+m[0]*m[6]*m[13]+m[4]*m[1]*m[14]-m[4]*m[2]*m[13]-m[12]*m[1]*m[6]+m[12]*m[2]*m[5];
+    inv[3]=-m[1]*m[6]*m[11]+m[1]*m[7]*m[10]+m[5]*m[2]*m[11]-m[5]*m[3]*m[10]-m[9]*m[2]*m[7]+m[9]*m[3]*m[6];
+    inv[7]=m[0]*m[6]*m[11]-m[0]*m[7]*m[10]-m[4]*m[2]*m[11]+m[4]*m[3]*m[10]+m[8]*m[2]*m[7]-m[8]*m[3]*m[6];
+    inv[11]=-m[0]*m[5]*m[11]+m[0]*m[7]*m[9]+m[4]*m[1]*m[11]-m[4]*m[3]*m[9]-m[8]*m[1]*m[7]+m[8]*m[3]*m[5];
+    inv[15]=m[0]*m[5]*m[10]-m[0]*m[6]*m[9]-m[4]*m[1]*m[10]+m[4]*m[2]*m[9]+m[8]*m[1]*m[6]-m[8]*m[2]*m[5];
+    let det = m[0]*inv[0]+m[1]*inv[4]+m[2]*inv[8]+m[3]*inv[12];
     if (Math.abs(det) < 1e-8) return inv;
     det = 1.0 / det;
     for (let i = 0; i < 16; i++) inv[i] *= det;
     return inv;
   }
 
-  // Pointer & multi-touch (1-finger orbit, 2-finger pinch-to-zoom) camera controls
-  let dragMode = null;
-  let lastX = 0, lastY = 0;
+  let dragMode = null, lastX = 0, lastY = 0, lastPinchDist = 0;
   const activePointers = new Map();
-  let lastPinchDist = 0;
-
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
@@ -2504,8 +2458,7 @@
       dragMode = 'pinch';
     } else if (activePointers.size === 1) {
       dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
-      lastX = e.clientX;
-      lastY = e.clientY;
+      lastX = e.clientX; lastY = e.clientY;
     }
   });
   canvas.addEventListener('pointermove', e => {
@@ -2514,51 +2467,37 @@
     if (activePointers.size === 2) {
       const pts = [...activePointers.values()];
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      if (lastPinchDist > 0 && dist > 0) {
-        cam.goalDist = Math.max(8.0, Math.min(105.0, cam.goalDist * (lastPinchDist / dist)));
-      }
+      if (lastPinchDist > 0 && dist > 0) cam.goalDist = Math.max(7.0, Math.min(105.0, cam.goalDist * (lastPinchDist / dist)));
       lastPinchDist = dist;
       return;
     }
     if (!dragMode || dragMode === 'pinch') return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
     if (dragMode === 'orbit') {
       cam.goalYaw -= dx * 0.0055;
-      cam.goalPitch = Math.max(0.035, Math.min(1.28, cam.goalPitch + dy * 0.0045));
+      cam.goalPitch = Math.max(0.03, Math.min(1.28, cam.goalPitch + dy * 0.0045));
     } else {
-      const panScale = cam.goalDist * 0.0018;
-      const rightX = -Math.sin(cam.yaw);
-      const rightY = Math.cos(cam.yaw);
-      const fwdX = -Math.cos(cam.yaw);
-      const fwdY = -Math.sin(cam.yaw);
-      cam.goalTarget[0] = Math.max(-14, Math.min(48, cam.goalTarget[0] - (rightX * dx - fwdX * dy) * panScale));
-      cam.goalTarget[1] = Math.max(-34, Math.min(44, cam.goalTarget[1] - (rightY * dx - fwdY * dy) * panScale));
+      const ps = cam.goalDist * 0.0018;
+      cam.goalTarget[0] = Math.max(-14, Math.min(48, cam.goalTarget[0] - (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy) * ps));
+      cam.goalTarget[1] = Math.max(-34, Math.min(44, cam.goalTarget[1] - (Math.cos(cam.yaw) * dx + Math.sin(cam.yaw) * dy) * ps));
     }
   });
   function releasePointer(e) {
     activePointers.delete(e.pointerId);
     if (activePointers.size < 2) lastPinchDist = 0;
-    if (activePointers.size === 1) {
-      const rem = [...activePointers.values()][0];
-      lastX = rem.x;
-      lastY = rem.y;
-      dragMode = 'orbit';
-    } else if (activePointers.size === 0) {
-      dragMode = null;
-    }
+    if (activePointers.size === 1) { const r = [...activePointers.values()][0]; lastX = r.x; lastY = r.y; dragMode = 'orbit'; }
+    else if (activePointers.size === 0) dragMode = null;
   }
   canvas.addEventListener('pointerup', releasePointer);
   canvas.addEventListener('pointercancel', releasePointer);
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    cam.goalDist = Math.max(8.0, Math.min(105.0, cam.goalDist * (1.0 + Math.sign(e.deltaY) * 0.09)));
+    cam.goalDist = Math.max(7.0, Math.min(105.0, cam.goalDist * (1.0 + Math.sign(e.deltaY) * 0.09)));
   }, { passive: false });
 
   // =========================================================================
-  // 10. UI CONTROLS, TELEMETRY & LIVE SURF CROSS-SECTION OSCILLOSCOPE
+  // 11. UI TELEMETRY & LIVE BARREL CROSS-SECTION OSCILLOSCOPE
   // =========================================================================
   const profileCanvas = document.getElementById('profileCanvas');
   const pCtx = profileCanvas.getContext('2d');
@@ -2567,20 +2506,17 @@
     const xi0 = getIribarren();
     document.getElementById('telConstructive').textContent = (params.H1 + params.H2).toFixed(2) + ' m';
     document.getElementById('telDestructive').textContent = Math.abs(params.H1 - params.H2).toFixed(2) + ' m';
-    document.getElementById('telIribarren').textContent = xi0.toFixed(2);
+    document.getElementById('telBarrelH').textContent = lastMaxBarrelHeight.toFixed(2) + ' m';
     document.getElementById('telPierImpact').textContent = lastPeakPierImpact.toFixed(2) + ' m/s';
-
     const badge = document.getElementById('breakerBadge');
-    if (xi0 < 0.5) badge.textContent = 'Spilling';
-    else if (xi0 <= 3.3) badge.textContent = 'Plunging';
+    if (xi0 < 0.45) badge.textContent = 'Spilling';
+    else if (xi0 <= 3.1) badge.textContent = 'Plunging Barrel';
     else badge.textContent = 'Surging';
   }
 
   function drawProfileOscilloscope() {
-    const w = profileCanvas.width;
-    const hPx = profileCanvas.height;
+    const w = profileCanvas.width, hPx = profileCanvas.height;
     pCtx.clearRect(0, 0, w, hPx);
-
     const style = getComputedStyle(document.documentElement);
     const isLight = document.documentElement.classList.contains('light');
     const sandFill = isLight ? 'rgba(180, 145, 95, 0.55)' : 'rgba(194, 158, 108, 0.38)';
@@ -2588,84 +2524,64 @@
     const fgCol = style.getPropertyValue('--muted-foreground').trim() || '#94a3b8';
 
     const mapX = x => ((x - (-16.0)) / 66.0) * w;
-    const mapZ = z => hPx - ((z - (-3.8)) / 6.2) * hPx;
+    const mapZ = z => hPx - ((z - (-3.6)) / 7.2) * hPx;
 
-    const z0Y = mapZ(0.0);
-    pCtx.strokeStyle = gridCol;
-    pCtx.setLineDash([4, 3]);
-    pCtx.beginPath();
-    pCtx.moveTo(0, z0Y);
-    pCtx.lineTo(w, z0Y);
-    pCtx.stroke();
+    pCtx.strokeStyle = gridCol; pCtx.setLineDash([4, 3]);
+    pCtx.beginPath(); pCtx.moveTo(0, mapZ(0)); pCtx.lineTo(w, mapZ(0)); pCtx.stroke();
     pCtx.setLineDash([]);
 
-    const midJ = NY >> 1;
-    const row = midJ * NX;
-
+    const midJ = NY >> 1, row = midJ * NX;
+    // Ambient shallow-water surface & backwash
     pCtx.beginPath();
-    let started = false;
     for (let i = 0; i < NX; i++) {
-      const x = X_MIN + i * DX;
-      const eta = zb[row + i] + h[row + i];
-      const px = mapX(x);
-      const py = mapZ(eta);
-      if (!started) { pCtx.moveTo(px, py); started = true; }
-      else pCtx.lineTo(px, py);
+      const px = mapX(X_MIN + i * DX), py = mapZ(zb[row + i] + h[row + i]);
+      if (i === 0) pCtx.moveTo(px, py); else pCtx.lineTo(px, py);
     }
-    for (let i = NX - 1; i >= 0; i--) {
-      pCtx.lineTo(mapX(X_MIN + i * DX), mapZ(zb[row + i]));
-    }
+    for (let i = NX - 1; i >= 0; i--) pCtx.lineTo(mapX(X_MIN + i * DX), mapZ(zb[row + i]));
     pCtx.closePath();
-    pCtx.fillStyle = 'rgba(14, 165, 233, 0.35)';
+    pCtx.fillStyle = 'rgba(14, 165, 233, 0.30)';
     pCtx.fill();
 
-    pCtx.lineWidth = 2.0;
+    pCtx.lineWidth = 1.8;
     for (let i = 1; i < NX; i++) {
-      const hi = h[row + i];
-      if (hi < 0.008) continue;
-      const x0 = X_MIN + (i - 1) * DX;
-      const x1 = X_MIN + i * DX;
-      const eta0 = zb[row + i - 1] + h[row + i - 1];
-      const eta1 = zb[row + i] + hi;
-      const ui = uVel[row + i];
-      const fm = foamThick[row + i];
-      if (fm > 0.35 || curlSmooth[row + i] > 0.45) pCtx.strokeStyle = '#ffffff';
-      else if (ui > 0.18) pCtx.strokeStyle = '#f59e0b';
-      else pCtx.strokeStyle = '#38bdf8';
+      if (h[row + i] < 0.008) continue;
+      pCtx.strokeStyle = foamThick[row + i] > 0.35 ? '#ffffff' : (uVel[row + i] > 0.18 ? '#f59e0b' : '#38bdf8');
       pCtx.beginPath();
-      pCtx.moveTo(mapX(x0), mapZ(eta0));
-      pCtx.lineTo(mapX(x1), mapZ(eta1));
+      pCtx.moveTo(mapX(X_MIN + (i - 1) * DX), mapZ(zb[row + i - 1] + h[row + i - 1]));
+      pCtx.lineTo(mapX(X_MIN + i * DX), mapZ(zb[row + i] + h[row + i]));
       pCtx.stroke();
     }
 
-    pCtx.beginPath();
-    pCtx.moveTo(0, hPx);
-    for (let i = 0; i < NX; i++) {
-      pCtx.lineTo(mapX(X_MIN + i * DX), mapZ(zb[row + i]));
+    // Plot the TRUE OVERTURNING 3D BARREL CURVE right on the oscilloscope!
+    if (oscBarrelPts.length > 2) {
+      pCtx.lineWidth = 2.2;
+      for (let k = 1; k < oscBarrelPts.length; k++) {
+        const a = oscBarrelPts[k - 1], b = oscBarrelPts[k];
+        if (Math.hypot(a.x - b.x, a.z - b.z) > 4.0) continue; // skip break between distinct waves
+        pCtx.strokeStyle = (b.isLip && b.isFoam) ? '#ffffff' : (b.isLip ? '#34d399' : '#22d3ee');
+        pCtx.beginPath();
+        pCtx.moveTo(mapX(a.x), mapZ(a.z));
+        pCtx.lineTo(mapX(b.x), mapZ(b.z));
+        pCtx.stroke();
+      }
     }
-    pCtx.lineTo(w, hPx);
-    pCtx.closePath();
-    pCtx.fillStyle = sandFill;
-    pCtx.fill();
 
-    pCtx.fillStyle = fgCol;
-    pCtx.font = '10px ui-monospace, monospace';
+    // Beach & outer sandbar
+    pCtx.beginPath(); pCtx.moveTo(0, hPx);
+    for (let i = 0; i < NX; i++) pCtx.lineTo(mapX(X_MIN + i * DX), mapZ(zb[row + i]));
+    pCtx.lineTo(w, hPx); pCtx.closePath();
+    pCtx.fillStyle = sandFill; pCtx.fill();
+
+    pCtx.fillStyle = fgCol; pCtx.font = '10px ui-monospace, monospace';
     pCtx.fillText('La Jolla', 4, 12);
-    pCtx.fillText('Outer Bar', mapX(23), 12);
+    pCtx.fillText('Outer Bar', mapX(22), 12);
   }
-
   window.addEventListener('themechange', drawProfileOscilloscope);
 
   function bindSlider(id, valId, key, fmt, onChange) {
-    const el = document.getElementById(id);
-    const out = document.getElementById(valId);
-    el.addEventListener('input', () => {
-      params[key] = parseFloat(el.value);
-      out.textContent = fmt(params[key]);
-      if (onChange) onChange();
-    });
+    const el = document.getElementById(id), out = document.getElementById(valId);
+    el.addEventListener('input', () => { params[key] = parseFloat(el.value); out.textContent = fmt(params[key]); if (onChange) onChange(); });
   }
-
   bindSlider('slH1', 'valH1', 'H1', v => v.toFixed(2) + ' m');
   bindSlider('slH2', 'valH2', 'H2', v => v.toFixed(2) + ' m');
   bindSlider('slAngle', 'valAngle', 'crossDeg', v => Math.round(v) + '°');
@@ -2676,22 +2592,19 @@
   bindSlider('slTimeScale', 'valTimeScale', 'timeScale', v => v.toFixed(2) + '×');
 
   document.getElementById('btnPlayPause').addEventListener('click', e => {
-    params.paused = !params.paused;
-    e.target.textContent = params.paused ? 'Play' : 'Pause';
+    params.paused = !params.paused; e.target.textContent = params.paused ? 'Play' : 'Pause';
   });
-
   document.getElementById('btnToggleControls').addEventListener('click', () => {
     document.getElementById('controlPanel').classList.toggle('hidden');
   });
-
   document.getElementById('btnResetParams').addEventListener('click', () => {
-    params.H1 = 1.25; params.H2 = 0.85; params.crossDeg = 42; params.period = 9.2;
-    params.slope = 0.068; params.wind = 0.46; params.sunElev = 22; params.timeScale = 1.0;
-    document.getElementById('slH1').value = 1.25; document.getElementById('valH1').textContent = '1.25 m';
+    params.H1 = 1.35; params.H2 = 0.85; params.crossDeg = 40; params.period = 9.0;
+    params.slope = 0.070; params.wind = 0.46; params.sunElev = 22; params.timeScale = 1.0;
+    document.getElementById('slH1').value = 1.35; document.getElementById('valH1').textContent = '1.35 m';
     document.getElementById('slH2').value = 0.85; document.getElementById('valH2').textContent = '0.85 m';
-    document.getElementById('slAngle').value = 42; document.getElementById('valAngle').textContent = '42°';
-    document.getElementById('slPeriod').value = 9.2; document.getElementById('valPeriod').textContent = '9.2 s';
-    document.getElementById('slSlope').value = 0.068; document.getElementById('valSlope').textContent = '0.068';
+    document.getElementById('slAngle').value = 40; document.getElementById('valAngle').textContent = '40°';
+    document.getElementById('slPeriod').value = 9.0; document.getElementById('valPeriod').textContent = '9.0 s';
+    document.getElementById('slSlope').value = 0.070; document.getElementById('valSlope').textContent = '0.070';
     document.getElementById('slWind').value = 0.46; document.getElementById('valWind').textContent = '0.46';
     document.getElementById('slSun').value = 22; document.getElementById('valSun').textContent = '22°';
     document.getElementById('slTimeScale').value = 1.0; document.getElementById('valTimeScale').textContent = '1.00×';
@@ -2703,12 +2616,8 @@
     btn.addEventListener('click', () => {
       const preset = camPresets[btn.dataset.cam];
       if (!preset) return;
-      cam.goalTarget = [...preset.target];
-      cam.goalYaw = preset.yaw;
-      cam.goalPitch = preset.pitch;
-      cam.goalDist = preset.dist;
-      params.sunElev = preset.sunElev;
-      params.sunAzim = preset.sunAzim;
+      cam.goalTarget = [...preset.target]; cam.goalYaw = preset.yaw; cam.goalPitch = preset.pitch; cam.goalDist = preset.dist;
+      params.sunElev = preset.sunElev; params.sunAzim = preset.sunAzim;
       document.getElementById('slSun').value = preset.sunElev;
       document.getElementById('valSun').textContent = preset.sunElev + '°';
       camButtons.forEach(b => b.classList.remove('ring-2', 'ring-[var(--primary)]'));
@@ -2717,75 +2626,72 @@
   });
 
   // =========================================================================
-  // 11. UNIFORM LOCATIONS & MAIN REAL-TIME RENDER LOOP
+  // 12. UNIFORM CACHE & MAIN REAL-TIME RENDER LOOP
   // =========================================================================
-  function getLocs(prog, names) {
-    const map = {};
-    for (const n of names) map[n] = gl.getUniformLocation(prog, n);
-    return map;
-  }
-
+  function getLocs(prog, names) { const m = {}; for (const n of names) m[n] = gl.getUniformLocation(prog, n); return m; }
   const skyLoc = getLocs(skyProg, ['uInvVP', 'uCamPos', 'uSunDir', 'uTime']);
   const beachLoc = getLocs(beachProg, ['uVP', 'uSlope', 'uSimA', 'uSimB', 'uCamPos', 'uSunDir', 'uTime']);
   const pierLoc = getLocs(pierProg, ['uVP', 'uSimA', 'uSimB', 'uCamPos', 'uSunDir', 'uTime']);
   const oceanLoc = getLocs(oceanProg, ['uVP', 'uSimA', 'uSimB', 'uTime', 'uSlope', 'uH1', 'uH2', 'uCrossRad', 'uPeriod', 'uWind', 'uCamPos', 'uSunDir']);
-  const sprayLoc = getLocs(sprayProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime', 'uViewportH']);
+  const barrelLoc = getLocs(barrelProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime', 'uWind']);
+  const splashLoc = getLocs(splashSheetProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
+  const streakLoc = getLocs(streakProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+    const hPx = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== hPx) { canvas.width = w; canvas.height = hPx; }
   }
   window.addEventListener('resize', resize);
   resize();
 
-  let lastFrameMs = performance.now();
-  let fpsAccum = 0, fpsFrames = 0;
-  let uiTimer = 0;
+  let lastFrameMs = performance.now(), fpsAccum = 0, fpsFrames = 0, uiTimer = 0;
 
   function render(nowMs) {
     requestAnimationFrame(render);
     const rawDt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) * 0.001));
     lastFrameMs = nowMs;
 
-    fpsAccum += rawDt;
-    fpsFrames++;
+    fpsAccum += rawDt; fpsFrames++;
     if (fpsAccum >= 0.45) {
       document.getElementById('fpsCounter').textContent = Math.round(fpsFrames / fpsAccum) + ' FPS';
-      fpsAccum = 0;
-      fpsFrames = 0;
+      fpsAccum = 0; fpsFrames = 0;
     }
-
     resize();
 
     const camLerp = 1.0 - Math.exp(-rawDt * 6.5);
     cam.yaw += (cam.goalYaw - cam.yaw) * camLerp;
     cam.pitch += (cam.goalPitch - cam.pitch) * camLerp;
     cam.dist += (cam.goalDist - cam.dist) * camLerp;
-    for (let k = 0; k < 3; k++) {
-      cam.target[k] += (cam.goalTarget[k] - cam.target[k]) * camLerp;
-    }
+    for (let k = 0; k < 3; k++) cam.target[k] += (cam.goalTarget[k] - cam.target[k]) * camLerp;
 
     if (!params.paused) {
       const physDt = rawDt * params.timeScale;
-      const subSteps = Math.max(1, Math.min(4, Math.ceil(physDt / 0.014)));
+      const subSteps = Math.max(1, Math.min(4, Math.ceil(physDt / 0.015)));
       const subDt = physDt / subSteps;
       for (let s = 0; s < subSteps; s++) {
         stepShallowWater(subDt, true);
       }
-      updateParticles(physDt);
+      updateBarrelWavesAndMeshes(physDt, true);
+      updatePierSplashCrowns(physDt);
+      updateStreaks(physDt);
       packSimTextures();
       uploadSimTextures();
+
+      // Upload dynamic 3D barrel, splash curtain & pier splash crown vertex buffers
+      gl.bindBuffer(gl.ARRAY_BUFFER, barrelMesh.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, barrelVertData);
+      gl.bindBuffer(gl.ARRAY_BUFFER, splashCurtainMesh.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, splashVertData);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pierCrownMesh.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, crownVertData);
     }
 
     const camPos = [
       cam.target[0] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw),
       cam.target[1] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
-      Math.max(1.1, cam.target[2] + cam.dist * Math.sin(cam.pitch))
+      Math.max(0.95, cam.target[2] + cam.dist * Math.sin(cam.pitch))
     ];
     const aspect = canvas.width / Math.max(1, canvas.height);
     const proj = mat4Perspective(48 * Math.PI / 180, aspect, 0.25, 820.0);
@@ -2793,112 +2699,94 @@
     const vp = mat4Mul(proj, view);
     const invVP = mat4Invert(vp);
 
-    const elevRad = params.sunElev * Math.PI / 180;
-    const azimRad = params.sunAzim * Math.PI / 180;
-    const sunDir = [
-      Math.cos(elevRad) * Math.cos(azimRad),
-      Math.cos(elevRad) * Math.sin(azimRad),
-      Math.sin(elevRad)
-    ];
+    const elevRad = params.sunElev * Math.PI / 180, azimRad = params.sunAzim * Math.PI / 180;
+    const sunDir = [Math.cos(elevRad) * Math.cos(azimRad), Math.cos(elevRad) * Math.sin(azimRad), Math.sin(elevRad)];
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
-    // --- PASS 1: Pacific Sky Dome ---
-    gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
-    gl.disable(gl.BLEND);
+    // PASS 1: Pacific Sky Dome
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
     gl.useProgram(skyProg);
     gl.uniformMatrix4fv(skyLoc.uInvVP, false, invVP);
-    gl.uniform3fv(skyLoc.uCamPos, camPos);
-    gl.uniform3fv(skyLoc.uSunDir, sunDir);
-    gl.uniform1f(skyLoc.uTime, simTime);
-    gl.bindVertexArray(skyVao);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform3fv(skyLoc.uCamPos, camPos); gl.uniform3fv(skyLoc.uSunDir, sunDir); gl.uniform1f(skyLoc.uTime, simTime);
+    gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // --- PASS 2: La Jolla Beach, Torrey Pines Bluffs & Point La Jolla Headland ---
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthMask(true);
+    // PASS 2: La Jolla Beach, Torrey Pines Bluffs & Point La Jolla Headland
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     gl.useProgram(beachProg);
-    gl.uniformMatrix4fv(beachLoc.uVP, false, vp);
-    gl.uniform1f(beachLoc.uSlope, params.slope);
-    gl.uniform1i(beachLoc.uSimA, 0);
-    gl.uniform1i(beachLoc.uSimB, 1);
-    gl.uniform3fv(beachLoc.uCamPos, camPos);
-    gl.uniform3fv(beachLoc.uSunDir, sunDir);
-    gl.uniform1f(beachLoc.uTime, simTime);
-    gl.bindVertexArray(beachMesh.vao);
-    gl.drawElements(gl.TRIANGLES, beachMesh.count, gl.UNSIGNED_INT, 0);
+    gl.uniformMatrix4fv(beachLoc.uVP, false, vp); gl.uniform1f(beachLoc.uSlope, params.slope);
+    gl.uniform1i(beachLoc.uSimA, 0); gl.uniform1i(beachLoc.uSimB, 1);
+    gl.uniform3fv(beachLoc.uCamPos, camPos); gl.uniform3fv(beachLoc.uSunDir, sunDir); gl.uniform1f(beachLoc.uTime, simTime);
+    gl.bindVertexArray(beachMesh.vao); gl.drawElements(gl.TRIANGLES, beachMesh.count, gl.UNSIGNED_INT, 0);
 
-    // --- PASS 3: Ellen Browning Scripps Memorial Pier (Opaque Concrete, Steel & Lab) ---
+    // PASS 3: Ellen Browning Scripps Memorial Pier
     gl.useProgram(pierProg);
     gl.uniformMatrix4fv(pierLoc.uVP, false, vp);
-    gl.uniform1i(pierLoc.uSimA, 0);
-    gl.uniform1i(pierLoc.uSimB, 1);
-    gl.uniform3fv(pierLoc.uCamPos, camPos);
-    gl.uniform3fv(pierLoc.uSunDir, sunDir);
-    gl.uniform1f(pierLoc.uTime, simTime);
-    gl.bindVertexArray(pierMesh.vao);
-    gl.drawArrays(gl.TRIANGLES, 0, pierMesh.count);
+    gl.uniform1i(pierLoc.uSimA, 0); gl.uniform1i(pierLoc.uSimB, 1);
+    gl.uniform3fv(pierLoc.uCamPos, camPos); gl.uniform3fv(pierLoc.uSunDir, sunDir); gl.uniform1f(pierLoc.uTime, simTime);
+    gl.bindVertexArray(pierMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, pierMesh.count);
 
-    // --- PASS 4: 3D Breaking Ocean, Cross-Swell Interference, Barrels, Ripples & Foam ---
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // PASS 4: Main 2D Shallow-Water Ocean, Swash, Backwash & Ripples
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(oceanProg);
     gl.uniformMatrix4fv(oceanLoc.uVP, false, vp);
-    gl.uniform1i(oceanLoc.uSimA, 0);
-    gl.uniform1i(oceanLoc.uSimB, 1);
-    gl.uniform1f(oceanLoc.uTime, simTime);
-    gl.uniform1f(oceanLoc.uSlope, params.slope);
-    gl.uniform1f(oceanLoc.uH1, params.H1);
-    gl.uniform1f(oceanLoc.uH2, params.H2);
+    gl.uniform1i(oceanLoc.uSimA, 0); gl.uniform1i(oceanLoc.uSimB, 1);
+    gl.uniform1f(oceanLoc.uTime, simTime); gl.uniform1f(oceanLoc.uSlope, params.slope);
+    gl.uniform1f(oceanLoc.uH1, params.H1); gl.uniform1f(oceanLoc.uH2, params.H2);
     gl.uniform1f(oceanLoc.uCrossRad, params.crossDeg * Math.PI / 180.0);
-    gl.uniform1f(oceanLoc.uPeriod, params.period);
-    gl.uniform1f(oceanLoc.uWind, params.wind);
-    gl.uniform3fv(oceanLoc.uCamPos, camPos);
-    gl.uniform3fv(oceanLoc.uSunDir, sunDir);
-    gl.bindVertexArray(oceanMesh.vao);
-    gl.drawElements(gl.TRIANGLES, oceanMesh.count, gl.UNSIGNED_INT, 0);
+    gl.uniform1f(oceanLoc.uPeriod, params.period); gl.uniform1f(oceanLoc.uWind, params.wind);
+    gl.uniform3fv(oceanLoc.uCamPos, camPos); gl.uniform3fv(oceanLoc.uSunDir, sunDir);
+    gl.bindVertexArray(oceanMesh.vao); gl.drawElements(gl.TRIANGLES, oceanMesh.count, gl.UNSIGNED_INT, 0);
 
-    // --- PASS 5: 3D Ballistic Plunging Spray & Pier Impact Splashes ---
-    let activeP = 0;
-    for (let i = 0; i < MAX_PARTICLES; i++) {
+    // PASS 5: TRUE 3D HOLLOW BARRELING WAVES (Double-Sided Curling Tube + Falling Lip!)
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(barrelProg);
+    gl.uniformMatrix4fv(barrelLoc.uVP, false, vp);
+    gl.uniform3fv(barrelLoc.uCamPos, camPos); gl.uniform3fv(barrelLoc.uSunDir, sunDir);
+    gl.uniform1f(barrelLoc.uTime, simTime); gl.uniform1f(barrelLoc.uWind, params.wind);
+    gl.bindVertexArray(barrelMesh.vao); gl.drawElements(gl.TRIANGLES, barrelMesh.count, gl.UNSIGNED_INT, 0);
+
+    // PASS 6: 3D SCULPTED LIQUID SPLASH CURTAINS & SCRIPPS PIER PILING SPLASH CROWNS!
+    gl.depthMask(false);
+    gl.useProgram(splashSheetProg);
+    gl.uniformMatrix4fv(splashLoc.uVP, false, vp);
+    gl.uniform3fv(splashLoc.uCamPos, camPos); gl.uniform3fv(splashLoc.uSunDir, sunDir); gl.uniform1f(splashLoc.uTime, simTime);
+    gl.bindVertexArray(splashCurtainMesh.vao); gl.drawElements(gl.TRIANGLES, splashCurtainMesh.count, gl.UNSIGNED_INT, 0);
+    gl.bindVertexArray(pierCrownMesh.vao); gl.drawElements(gl.TRIANGLES, pierCrownMesh.count, gl.UNSIGNED_INT, 0);
+
+    // PASS 7: Velocity-Stretched Liquid Splash Streaks & Backlit Barrel Spit Mist
+    let activeS = 0;
+    for (let i = 0; i < MAX_STREAKS; i++) {
       if (pLife[i] <= 0.0) continue;
-      const i3 = i * 3;
-      const dst = activeP * particleStride;
-      particleInterleaved[dst]     = pPos[i3];
-      particleInterleaved[dst + 1] = pPos[i3 + 1];
-      particleInterleaved[dst + 2] = pPos[i3 + 2];
-      particleInterleaved[dst + 3] = pLife[i] / pMaxLife[i];
-      particleInterleaved[dst + 4] = pSize[i];
-      particleInterleaved[dst + 5] = pKind[i];
-      activeP++;
+      const i3 = i * 3, dst = activeS * streakStride;
+      streakInstData[dst]     = pPos[i3];     streakInstData[dst + 1] = pPos[i3 + 1]; streakInstData[dst + 2] = pPos[i3 + 2];
+      streakInstData[dst + 3] = pVel[i3];     streakInstData[dst + 4] = pVel[i3 + 1]; streakInstData[dst + 5] = pVel[i3 + 2];
+      streakInstData[dst + 6] = pLife[i] / pMaxLife[i];
+      streakInstData[dst + 7] = pWidth[i];
+      streakInstData[dst + 8] = pKind[i];
+      activeS++;
     }
-    if (activeP > 0) {
-      gl.depthMask(false);
-      gl.useProgram(sprayProg);
-      gl.uniformMatrix4fv(sprayLoc.uVP, false, vp);
-      gl.uniform3fv(sprayLoc.uCamPos, camPos);
-      gl.uniform3fv(sprayLoc.uSunDir, sunDir);
-      gl.uniform1f(sprayLoc.uTime, simTime);
-      gl.uniform1f(sprayLoc.uViewportH, canvas.height);
-      gl.bindVertexArray(sprayVao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, sprayVbo);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, particleInterleaved.subarray(0, activeP * particleStride));
-      gl.drawArrays(gl.POINTS, 0, activeP);
-      gl.depthMask(true);
+    if (activeS > 0) {
+      gl.useProgram(streakProg);
+      gl.uniformMatrix4fv(streakLoc.uVP, false, vp);
+      gl.uniform3fv(streakLoc.uCamPos, camPos); gl.uniform3fv(streakLoc.uSunDir, sunDir); gl.uniform1f(streakLoc.uTime, simTime);
+      gl.bindVertexArray(streakVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, streakInstVbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, streakInstData.subarray(0, activeS * streakStride));
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeS);
     }
-
+    gl.depthMask(true);
     gl.bindVertexArray(null);
 
     uiTimer += rawDt;
-    if (uiTimer >= 0.065) {
-      uiTimer = 0;
-      updateTelemetry();
-      drawProfileOscilloscope();
-    }
+    if (uiTimer >= 0.065) { uiTimer = 0; updateTelemetry(); drawProfileOscilloscope(); }
   }
 
+  // Initial upload of dynamic geometry so Frame 1 renders full 3D barrels & splashes immediately
+  gl.bindBuffer(gl.ARRAY_BUFFER, barrelMesh.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, barrelVertData);
+  gl.bindBuffer(gl.ARRAY_BUFFER, splashCurtainMesh.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, splashVertData);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pierCrownMesh.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, crownVertData);
   uploadSimTextures();
   updateTelemetry();
   drawProfileOscilloscope();

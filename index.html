@@ -38,6 +38,11 @@
     body.scene.awake #btnShowControls, body.scene #btnShowControls:focus-visible { opacity: 1; pointer-events: auto; }
     body:not(.scene) #btnShowControls { visibility: hidden; }
     body.scene:not(.awake) #glCanvas { cursor: none; }
+    #fcPanel { bottom: 52px; max-width: 760px; }
+    @media (min-width: 640px) { #fcPanel { right: 344px; } }
+    #fcSlider { cursor: ew-resize; touch-action: none; }
+    #fcSlider:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    #fcCanvas { height: 84px; }
     input[type="range"] {
       height: 4px;
       border-radius: 999px;
@@ -107,6 +112,9 @@
       </button>
       <button data-cond="live" class="cond-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95 ring-2 ring-[var(--primary)]">
         Live Now
+      </button>
+      <button data-cond="forecast" class="cond-btn glass-panel px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition hover:opacity-95">
+        Forecast
       </button>
     </div>
     <div id="liveStatus" class="hidden pointer-events-auto glass-panel rounded-lg px-2.5 py-1.5 text-xs text-[var(--muted-foreground)] max-w-full sm:max-w-md" role="status"></div>
@@ -304,6 +312,19 @@
       </div>
     </div>
   </aside>
+
+  <!-- Forecast: pick a time in the coming week -->
+  <div id="fcPanel" class="ui hidden fixed left-3 right-3 z-20 glass-panel rounded-xl px-3 py-2">
+    <div class="flex items-center justify-between gap-2 pb-1.5">
+      <div class="min-w-0 text-xs flex flex-col sm:flex-row sm:gap-2"><span id="fcWhen" class="font-semibold truncate"></span><span id="fcWaves" class="text-[var(--muted-foreground)] truncate"></span></div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="fcBack" aria-label="One hour earlier" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">&minus;1 h</button>
+        <button id="fcNext" aria-label="One hour later" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">+1 h</button>
+        <button id="fcSunset" class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">Next sunset</button>
+      </div>
+    </div>
+    <div id="fcSlider" role="slider" tabindex="0" aria-label="Forecast time" class="rounded-md"><canvas id="fcCanvas" class="block w-full"></canvas></div>
+  </div>
 
   <!-- Bottom-Left Orbit Hint & FPS -->
   <div class="ui fixed bottom-3 left-3 z-20 glass-panel rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] pointer-events-none flex items-center gap-3">
@@ -3621,7 +3642,7 @@
       coast:   { target: [-20.0, 30.0, 9.0], yaw: -0.36, pitch: 0.085, dist: 300.0, sunElev: 26 }
     }
   };
-  camSets.live = camSets.typical;
+  camSets.live = camSets.forecast = camSets.typical;
   let camPresets = camSets.typical, activeCam = 'lajolla';
 
   const cam = {
@@ -3961,11 +3982,14 @@
   // LIVE CONDITIONS: public feeds. The page opens in Live mode; no feed is contacted in the other modes
   // =========================================================================
   let liveOn = false, liveRun = 0;
-  let liveGot = false, liveAsked = 0, liveWait = 0; // when the feeds were last asked, and how long until they should be asked again (ms)
+  let lastBloom = 0, liveGot = false, liveAsked = 0, liveWait = 0; // when the feeds were last asked, and how long until they should be asked again (ms)
   const liveStatus = document.getElementById('liveStatus');
   function showLive(text) { liveStatus.textContent = text; liveStatus.classList.toggle('hidden', !text); }
   function liveStop() { liveOn = false; liveRun++; }
-  function liveTouched() { if (liveOn) { liveStop(); showLive('Live updates stopped because you changed a setting. Press Live Now to resume.'); } }
+  function liveTouched() {
+    if (fc.on) { fc.on = false; showLive('You changed a setting, so this is no longer the forecast. Move the time to bring it back.'); }
+    if (liveOn) { liveStop(); showLive('Live updates stopped because you changed a setting. Press Live Now to resume.'); }
+  }
   const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
   const clock = ms => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
 
@@ -3996,8 +4020,9 @@
   }
   // Sun and moon where they are this minute; worked out here, so it needs no feed
   let lastLiveLight = 0;
+  const viewTime = () => fc.on ? fc.t : Date.now();
   function liveLight() {
-    const now = Date.now(), sun = sunNow(now);
+    const now = viewTime(), sun = sunNow(now);
     params.sunElev = Math.min(80, sun.elev); liveSunBearing = sun.bearing; liveMoon = moonNow(now);
     document.getElementById('slSun').value = params.sunElev;
     document.getElementById('valSun').textContent = SLIDERS.Sun[1](params.sunElev);
@@ -4005,7 +4030,8 @@
   function nightNote() {
     if (params.sunElev > -0.8) return '';
     const l = lighting(), up = liveMoon.elev > 0;
-    return (params.sunElev < -12 ? ' It is night there' : ' It is twilight there') + (up ? ', with the moon ' + Math.round(l.lit * 100) + '% lit.' : ' and the moon is down.')
+    const later = viewTime() - Date.now() > 300e3;
+    return (later ? ' It will be ' : ' It is ') + (params.sunElev < -12 ? 'night' : 'twilight') + (later ? '' : ' there') + (up ? ', with the moon ' + Math.round(l.lit * 100) + '% lit.' : ' and the moon is down.')
       + (params.sunElev < -6 ? ' Brightened so you can see the waves.' : '');
   }
 
@@ -4022,7 +4048,7 @@
   const BUOY = 'https://erddap.cdip.ucsd.edu/erddap/tabledap/wave_agg.json?time,waveHs,waveTp,waveDp&station_id=%22100%22&waveFlagPrimary=1&time%3E=now-1day&orderByMax(%22time%22)';
   const SKY = s => 'https://api.weather.gov/stations/' + s + '/observations/latest'; // airports: Miramar 11 km east, San Diego 16 km south
   const MODEL = 'https://marine-api.open-meteo.com/v1/marine?latitude=32.93&longitude=-117.39&hourly=wave_height&past_days=1&forecast_days=1&timeformat=unixtime'
-    + '&current=swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period';
+    + '&current=swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period,wind_wave_height,wind_wave_direction,wind_wave_period';
 
   // The buoy's latest spectrum: energy and mean direction in 64 frequency bands
   const SPECTRUM = 'https://thredds.cdip.ucsd.edu/thredds/dodsC/cdip/realtime/100p1_rt.nc';
@@ -4052,6 +4078,39 @@
     // about 10,000 cells per litre is a trace; the glowing blooms run to millions
     return best && Object.assign(best, { amount: clampTo((Math.log10(Math.max(1, best.cells)) - 4.3) / 2.2, 0, 1) });
   }
+  // low cloud cover 0..1 and visibility in metres; the haze is what hides things at that distance
+  function marineAmount(cover, vis) {
+    return clampTo(Math.max(0.05, 0.58 * cover, vis === null ? 0 : Math.sqrt(Math.max(0, 3 / vis - 0.0002) / 0.0045)), 0, 1);
+  }
+  const num = v => { const x = v === null || v === '' || v === undefined ? NaN : Number(v); return Number.isFinite(x) ? x : null; };
+
+  // The wave model splits the sea into two swells and the local wind waves. The scene has two trains: take the
+  // two highest, carrying the energy of the third. Chop shorter than 4 s is left to the wind ripples.
+  function trainsFrom(read) {
+    const parts = ['swell', 'secondary_swell', 'wind'].map(k => ({ h: num(read(k + '_wave_height')), t: num(read(k + '_wave_period')), d: num(read(k + '_wave_direction')) }))
+      .filter(p => p.h > 0 && p.t >= 4 && p.d !== null).sort((a, b) => b.h - a.h);
+    if (!parts.length) return null;
+    const [p, s = { h: 0, t: 0.74 * p.t, d: p.d - 40 }] = parts, sq = a => a.reduce((n, q) => n + q.h * q.h, 0);
+    const k = Math.sqrt(sq(parts) / sq([p, s]));
+    return { H1: p.h * k, H2: s.h * k, dir: p.d, period: p.t, crossDeg: ((p.d - s.d + 540) % 360) - 180, ratio2: s.t / p.t };
+  }
+  // How far the model's wave height is from what the buoy measured in the same hour
+  function buoyFix(b, hourly) {
+    let best = null;
+    if (b && hourly) hourly.time.forEach((t, i) => { const e = Math.abs(t * 1000 - b.at), w = num(hourly.wave_height[i]); if (w && (!best || e < best.e)) best = { e, w }; });
+    return best && best.e < 3600e3 ? clampTo(b.hs / best.w, 0.5, 2.0) : 1;
+  }
+  function readBuoy(buoy, now) {
+    if (!buoy || !buoy.table || !buoy.table.rows[0]) return null;
+    const [t, hs, tp, dp] = buoy.table.rows[0];
+    return num(hs) !== null && num(tp) !== null && now - Date.parse(t) < 6 * 3600e3 ? { at: Date.parse(t), hs: num(hs), tp: num(tp), dp: num(dp) } : null;
+  }
+  function limitSwell(set) {
+    set.H1 = clampTo(set.H1, 0.2, 4.0); set.H2 = clampTo(set.H2, 0.0, 2.5); set.dir = clampTo(set.dir, 200, 330);
+    set.period = clampTo(set.period, 5.5, 20.0); set.crossDeg = clampTo(set.crossDeg, -90, 90); set.ratio2 = clampTo(set.ratio2, 0.4, 1.8);
+    return 'Swell ' + set.H1.toFixed(1) + ' m at ' + Math.round(set.period) + ' s from ' + compass(set.dir)
+      + (set.H2 >= 0.15 ? ', plus ' + set.H2.toFixed(1) + ' m from ' + compass(set.dir - set.crossDeg) : '');
+  }
   function marineFrom(o, now) {
     const p = o && o.properties;
     if (!p || !(now - Date.parse(p.timestamp) < 3 * 3600e3) || !Array.isArray(p.cloudLayers) || !p.cloudLayers.length) return null;
@@ -4062,41 +4121,21 @@
       if (b !== null && b < 1000 && k > cover) { cover = k; base = b; }
     }
     const vis = p.visibility && Number.isFinite(p.visibility.value) ? Math.max(100, p.visibility.value) : null;
-    const haze = vis === null ? 0 : Math.sqrt(Math.max(0, 3 / vis - 0.0002) / 0.0045); // the haze that hides things at that distance
-    return { amount: clampTo(Math.max(0.05, 0.58 * cover, haze), 0, 1), base: cover >= 0.4 ? base : null, vis };
+    return { amount: marineAmount(cover, vis), base: cover >= 0.4 ? base : null, vis };
   }
 
   function readLive([tide, wind, buoy, model, skyA, skyB, spectrum, hab], now) {
     const set = {}, say = [], missing = [];
-    const num = v => { const x = v === null || v === '' || v === undefined ? NaN : Number(v); return Number.isFinite(x) ? x : null; };
     const obs = r => { const d = r && r.data && r.data[0]; if (!d) return null; const at = Date.parse(d.t.replace(' ', 'T') + 'Z'); return now - at < 3 * 3600e3 ? d : null; };
-    let b = null, m = null;
-    if (buoy && buoy.table && buoy.table.rows[0]) {
-      const [t, hs, tp, dp] = buoy.table.rows[0];
-      if (num(hs) !== null && num(tp) !== null && now - Date.parse(t) < 6 * 3600e3) b = { at: Date.parse(t), hs: num(hs), tp: num(tp), dp: num(dp) };
-    }
-    if (model && model.current) {
-      const c = model.current, h1 = num(c.swell_wave_height), t1 = num(c.swell_wave_period), d1 = num(c.swell_wave_direction);
-      if (h1 !== null && t1 !== null && d1 !== null) m = { h1, t1, d1, h2: num(c.secondary_swell_wave_height) || 0, t2: num(c.secondary_swell_wave_period), d2: num(c.secondary_swell_wave_direction) };
-    }
+    const b = readBuoy(buoy, now), m = model && model.current ? trainsFrom(k => model.current[k]) : null;
     if (m) {
-      // The model splits the sea into two swells; the buoy says how big it really is
-      let fix = 1;
-      if (b && model.hourly) {
-        let best = null;
-        model.hourly.time.forEach((t, i) => { const e = Math.abs(t * 1000 - b.at), w = num(model.hourly.wave_height[i]); if (w && (!best || e < best.e)) best = { e, w }; });
-        if (best && best.e < 3600e3) fix = clampTo(b.hs / best.w, 0.5, 2.0);
-      }
-      const [p, s] = m.h2 > m.h1 && m.t2 && m.d2 !== null ? [[m.h2, m.t2, m.d2], [m.h1, m.t1, m.d1]] : [[m.h1, m.t1, m.d1], [m.h2, m.t2 || 0.74 * m.t1, m.d2 === null ? m.d1 - 40 : m.d2]];
-      Object.assign(set, { H1: p[0] * fix, H2: s[0] * fix, dir: p[2], period: p[1], crossDeg: p[2] - s[2], ratio2: s[1] / p[1] });
+      const fix = buoyFix(b, model.hourly); // the buoy says how big the sea really is
+      Object.assign(set, m, { H1: m.H1 * fix, H2: m.H2 * fix });
     } else if (b) {
       Object.assign(set, { H1: b.hs * 0.92, H2: b.hs * 0.39, dir: b.dp === null ? 285 : b.dp, period: b.tp, crossDeg: 30, ratio2: 0.7 });
     }
     if (set.H1 !== undefined) {
-      set.H1 = clampTo(set.H1, 0.2, 4.0); set.H2 = clampTo(set.H2, 0.0, 2.5); set.dir = clampTo(set.dir, 200, 330);
-      set.period = clampTo(set.period, 5.5, 20.0); set.crossDeg = clampTo(set.crossDeg, -90, 90); set.ratio2 = clampTo(set.ratio2, 0.4, 1.8);
-      say.push('Swell ' + set.H1.toFixed(1) + ' m at ' + Math.round(set.period) + ' s from ' + compass(set.dir)
-        + (set.H2 >= 0.15 ? ', plus ' + set.H2.toFixed(1) + ' m from ' + compass(set.dir - set.crossDeg) : '')
+      say.push(limitSwell(set)
         + (m && b ? ' (Open-Meteo forecast, scaled to the Torrey Pines buoy\u2019s ' + clock(b.at) + ' reading)' : m ? ' (Open-Meteo forecast only)' : ' (Torrey Pines buoy at ' + clock(b.at) + ')'));
       if (goodSpectrum(spectrum, now)) { set.spectrum = spectrum; say.push('Sets from the buoy\u2019s measured mix of periods'); }
     } else missing.push('swell');
@@ -4112,7 +4151,7 @@
     } else missing.push('cloud');
     const bloom = typeof hab === 'string' ? bloomFrom(hab, now) : null;
     if (bloom) {
-      set.bloom = bloom.amount;
+      set.bloom = lastBloom = bloom.amount;
       say.push((bloom.amount > 0.05 ? 'Red tide plankton in the water' : 'No red tide') + ' (pier sample, ' + new Date(bloom.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ')');
     }
     return { set, say, missing, buoyAt: b ? b.at : 0 };
@@ -4121,6 +4160,7 @@
   // The buoy reports every half hour, the tide gauge and wind sensor every six minutes. Browsers slow or stop timers
   // in tabs you are not looking at, so this goes by the clock, and looks again as soon as you come back.
   function resync(back) {
+    if (fc.on && !document.hidden && Date.now() - fc.asked > fc.wait) loadForecast();
     if (liveOn && !document.hidden && Date.now() - liveAsked > (back === true ? 45e3 : liveWait)) goLive();
   }
   setInterval(resync, 15000);
@@ -4156,11 +4196,167 @@
     }
   }
 
+  // =========================================================================
+  // FORECAST: any moment in the coming week, with the forecast swell, tide, wind and low cloud, and the sun and moon
+  // =========================================================================
+  const HOUR = 3600e3, WEEK = 168 * HOUR;
+  const fc = { on: false, t: 0, t0: 0, t1: 0, data: null, asked: 0, wait: 0, run: 0, sea: null };
+  const fcPanel = document.getElementById('fcPanel'), fcSlider = document.getElementById('fcSlider'), fcCanvas = document.getElementById('fcCanvas');
+  const FC_WAVES = MODEL.split('&hourly')[0] + '&past_days=1&forecast_days=8&timeformat=unixtime&hourly=wave_height,'
+    + ['swell', 'secondary_swell', 'wind'].map(k => ['height', 'direction', 'period'].map(v => k + '_wave_' + v).join()).join();
+  const FC_CLOUD = 'https://api.open-meteo.com/v1/forecast?latitude=32.867&longitude=-117.257&hourly=cloud_cover_low,visibility&forecast_days=8&timeformat=unixtime';
+  const FC_GRID = 'https://api.weather.gov/gridpoints/SGX/54,21'; // the Weather Service's forecast square at the pier
+  const fcTides = now => NOAA.replace('date=latest', 'begin_date=' + new Date(now).toISOString().slice(0, 10).replace(/-/g, '') + '&range=216&interval=h') + 'predictions';
+  const day = (ms, o) => new Date(ms).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', ...o });
+
+  // Weather Service values each hold for a stretch of time, written like 2026-12-28T06:00:00+00:00/P1DT6H
+  function gridAt(series, t) {
+    for (const v of (series && series.values) || []) {
+      const [from, len] = v.validTime.split('/'), m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(len) || [], a = Date.parse(from);
+      if (t >= a && t < a + ((m[1] || 0) * 24 + +(m[2] || 0) + (m[3] || 0) / 60) * HOUR) return num(v.value);
+    }
+    return null;
+  }
+  // Index of the hour nearest to t, or -1
+  function hourAt(h, t) { const i = h ? Math.round((t / 1000 - h.time[0]) / 3600) : -1; return i >= 0 && i < h.time.length ? i : -1; }
+  function tideAt(t) {
+    const p = fc.data.tide, i = p ? p.findIndex(q => q.at > t) : -1;
+    if (i < 1) return null;
+    const c = k => p[clampTo(k, 0, p.length - 1)].v, x = (t - p[i - 1].at) / (p[i].at - p[i - 1].at), a = c(i - 2), b = c(i - 1), d = c(i), e = c(i + 1);
+    return b + 0.5 * x * (d - a + x * (2 * a - 5 * b + 4 * d - e + x * (3 * (b - d) + e - a)));
+  }
+  // The buoy's correction to the model fades as the forecast reaches further ahead
+  const fixAt = t => 1 + (fc.data.fix - 1) * Math.exp(-Math.max(0, t - fc.t0) / (24 * HOUR));
+  function heightAt(t) { const w = fc.data.waves, i = hourAt(w, t), v = i < 0 ? null : num(w.wave_height[i]); return v === null ? null : v * fixAt(t); }
+
+  async function loadForecast() {
+    const run = ++fc.run, now = Date.now();
+    fc.asked = now; fc.wait = 60e3;
+    const got = await Promise.allSettled([getJson(FC_WAVES), getJson(fcTides(now)), getJson(FC_GRID), getJson(FC_CLOUD), getJson(BUOY)]);
+    if (run !== fc.run || condition !== 'forecast') return;
+    const [waves, tide, grid, cloud, buoy] = got.map(r => r.status === 'fulfilled' ? r.value : null);
+    const hourly = o => o && o.hourly && Array.isArray(o.hourly.time) && o.hourly.time.length ? o.hourly : null;
+    const old = fc.data || {}, tides = tide && Array.isArray(tide.predictions) ? tide.predictions.map(p => ({ at: Date.parse(p.t.replace(' ', 'T') + 'Z'), v: num(p.v) })).filter(p => p.v !== null) : [];
+    const d = { waves: hourly(waves) || old.waves || null, tide: tides.length ? tides : old.tide || null, grid: (grid && grid.properties) || old.grid || null, cloud: hourly(cloud) || old.cloud || null };
+    if (!d.waves && !d.tide) { if (fc.on) showLive('Could not reach the forecast. Trying again in a minute.'); return; }
+    const b = readBuoy(buoy, now);
+    d.fix = b && d.waves ? buoyFix(b, d.waves) : old.fix || 1;
+    fc.wait = waves && tide && grid && cloud ? 1800e3 : 300e3; // ask again sooner for whatever did not answer
+    fc.data = d; fc.t0 = now;
+    let last = d.waves ? d.waves.time.length - 1 : -1;
+    while (last >= 0 && num(d.waves.wave_height[last]) === null) last--;
+    fc.t1 = Math.min(now + WEEK, last >= 0 ? d.waves.time[last] * 1000 : d.tide[d.tide.length - 1].at);
+    fc.t = clampTo(fc.t, fc.t0, fc.t1);
+    if (fc.on) showForecast(!fc.sea); else drawForecast();
+  }
+  function goForecast() {
+    fc.sea = null;
+    if (fc.t < Date.now()) fc.t = Date.now();
+    liveLight();
+    showLive('Getting the forecast\u2026');
+    drawForecast();
+    loadForecast();
+  }
+  // settled: the time has been chosen, not just passed over on the way to another
+  function showForecast(settled) {
+    if (!fc.data) return;
+    if (!fc.on) { fc.on = true; Object.assign(params, DAY_DEFAULTS); } // settings changed by hand give way again
+    const t = fc.t, d = fc.data, say = [], missing = [], i = hourAt(d.waves, t), m = i < 0 ? null : trainsFrom(k => d.waves[k][i]);
+    if (m) { m.H1 *= fixAt(t); m.H2 *= fixAt(t); say.push(limitSwell(m)); Object.assign(params, m); } else missing.push('swell');
+    const tide = tideAt(t);
+    if (tide !== null) { params.tide = clampTo(tide, -0.5, 2.1); say.push('Tide ' + fmtTide(tide)); } else missing.push('tide');
+    const p = d.grid || {}, wind = gridAt(p.windSpeed, t), from = gridAt(p.windDirection, t), rain = gridAt(p.probabilityOfPrecipitation, t);
+    if (wind !== null) { params.wind = clampTo(wind / 36, 0.05, 1.0); say.push('Wind ' + (wind / 3.6).toFixed(1) + ' m/s' + (from === null ? '' : ' ' + compass(from))); } else { params.wind = DAY_DEFAULTS.wind; missing.push('wind'); }
+    const c = hourAt(d.cloud, t), cover = c < 0 ? null : num(d.cloud.cloud_cover_low[c]), vis = c < 0 ? null : num(d.cloud.visibility[c]);
+    if (cover !== null) {
+      params.marine = marineAmount(cover / 100, vis === null ? null : Math.max(100, vis));
+      say.push((cover >= 40 ? 'Low cloud ' + Math.round(cover) + '%' : 'No marine layer') + (vis !== null && vis < 9000 ? ', visibility ' + (vis / 1000).toFixed(1) + ' km' : ''));
+    } else { params.marine = DAY_DEFAULTS.marine; missing.push('low cloud'); }
+    if (rain >= 30) say.push(Math.round(rain) + '% chance of rain (not drawn)');
+    params.bloom = lastBloom;
+    liveLight();
+    syncSliders();
+    const a = fc.sea, b = { h: Math.hypot(params.H1, params.H2), p: params.period, d: params.dir, tide: params.tide };
+    if (settled && (!a || Math.abs(b.h / a.h - 1) > 0.2 || Math.abs(b.p - a.p) > 1.5 || Math.abs(b.d - a.d) > 12 || Math.abs(b.tide - a.tide) > 0.25)) { resetSea(); fc.sea = b; }
+    showLive('Forecast: ' + say.join(' \u00b7 ') + '.' + nightNote() + (missing.length ? ' No forecast for ' + missing.join(', ').replace(/, ([^,]*)$/, ' or $1') + '.' : ''));
+    drawForecast();
+  }
+  function moveForecast(t, settled) {
+    if (!fc.data) return;
+    fc.t = clampTo(t, fc.t0, fc.t1);
+    showForecast(settled);
+  }
+
+  // The week at a glance: wave height, tide, nights, and the chosen time
+  function drawForecast() {
+    const hs = fc.data ? heightAt(fc.t) : null, soon = fc.t - Date.now() < 5 * 60e3;
+    const when = soon ? 'Now' : day(fc.t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const waves = hs === null ? '' : 'Waves ' + hs.toFixed(1) + ' m (' + (hs / 0.3048).toFixed(0) + ' ft)';
+    document.getElementById('fcWhen').textContent = when; document.getElementById('fcWaves').textContent = waves;
+    fcSlider.setAttribute('aria-valuetext', when + (waves && ', ' + waves));
+    fcSlider.setAttribute('aria-valuemin', 0); fcSlider.setAttribute('aria-valuemax', Math.round((fc.t1 - fc.t0) / HOUR)); fcSlider.setAttribute('aria-valuenow', Math.round((fc.t - fc.t0) / HOUR));
+    const w = fcCanvas.clientWidth, h = fcCanvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!w || !h) return;
+    fcCanvas.width = Math.round(w * dpr); fcCanvas.height = Math.round(h * dpr);
+    const c = fcCanvas.getContext('2d'), css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+    c.scale(dpr, dpr); c.font = '10px system-ui, sans-serif';
+    if (!fc.data) return;
+    const top = 16, bot = h - 14, X = t => (t - fc.t0) / (fc.t1 - fc.t0) * w, T = x => fc.t0 + x / w * (fc.t1 - fc.t0);
+    c.fillStyle = 'rgba(255,255,255,0.07)';
+    for (let x = 0; x < w; x += 2) if (sunNow(T(x)).elev > -0.8) c.fillRect(x, 0, 2, bot);
+    // wave height
+    const pts = []; let max = 1;
+    for (let x = 0; x <= w; x += 2) { const v = heightAt(T(x)); if (v !== null) { pts.push([x, v]); max = Math.max(max, v); } }
+    const Y = v => bot - v / max * (bot - top);
+    if (pts.length) {
+      c.beginPath(); c.moveTo(pts[0][0], bot); for (const [x, v] of pts) c.lineTo(x, Y(v)); c.lineTo(pts[pts.length - 1][0], bot); c.closePath();
+      c.globalAlpha = 0.55; c.fillStyle = col('--primary'); c.fill(); c.globalAlpha = 1;
+    }
+    // tide, on its own scale
+    if (fc.data.tide) {
+      c.beginPath(); let pen = false;
+      for (let x = 0; x <= w; x += 2) { const v = tideAt(T(x)); if (v === null) continue; const y = bot - (v + 0.6) / 2.8 * (bot - top); pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true; }
+      c.strokeStyle = col('--foreground'); c.globalAlpha = 0.6; c.lineWidth = 1.2; c.stroke(); c.globalAlpha = 1;
+    }
+    // days, starting at midnight at the pier
+    c.fillStyle = col('--muted-foreground');
+    let prev = day(fc.t0, { weekday: 'short' });
+    for (let t = Math.ceil(fc.t0 / HOUR) * HOUR; t < fc.t1; t += HOUR) {
+      const name = day(t, { weekday: 'short' });
+      if (name === prev) continue;
+      prev = name;
+      c.fillRect(X(t), top, 1, h - top); if (w - X(t) > 26) c.fillText(name, X(t) + 4, h - 3);
+    }
+    c.fillText('Wave height, up to ' + max.toFixed(1) + ' m', 4, 11);
+    c.textAlign = 'right'; c.fillStyle = col('--foreground'); c.fillText('\u2014 Tide', w - 4, 11); c.textAlign = 'left';
+    const x = clampTo(X(fc.t), 1, w - 1);
+    c.fillStyle = '#ffffff'; c.fillRect(x - 1, 0, 2, bot); c.beginPath(); c.arc(x, hs === null ? bot : Y(hs), 4, 0, 7); c.fill();
+  }
+  window.addEventListener('resize', () => { if (condition === 'forecast') drawForecast(); });
+  {
+    const STEP = HOUR / 4, at = e => { const r = fcSlider.getBoundingClientRect(); return Math.round((fc.t0 + clampTo((e.clientX - r.left) / r.width, 0, 1) * (fc.t1 - fc.t0)) / STEP) * STEP; };
+    let drag = false;
+    fcSlider.addEventListener('pointerdown', e => { if (e.button) return; drag = true; fcSlider.setPointerCapture(e.pointerId); moveForecast(at(e), false); });
+    fcSlider.addEventListener('pointermove', e => { if (drag) moveForecast(at(e), false); });
+    for (const n of ['pointerup', 'pointercancel']) fcSlider.addEventListener(n, () => { if (drag) { drag = false; moveForecast(fc.t, true); } });
+    fcSlider.addEventListener('keydown', e => {
+      const by = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP, PageDown: -24 * HOUR, PageUp: 24 * HOUR }[e.key];
+      const to = by ? fc.t + by : e.key === 'Home' ? fc.t0 : e.key === 'End' ? fc.t1 : null;
+      if (to !== null) { e.preventDefault(); moveForecast(to, true); }
+    });
+    document.getElementById('fcBack').addEventListener('click', () => moveForecast(fc.t - HOUR, true));
+    document.getElementById('fcNext').addEventListener('click', () => moveForecast(fc.t + HOUR, true));
+    document.getElementById('fcSunset').addEventListener('click', () => { // the sun about to touch the sea; after the last one, back to the first
+      const low = t => sunNow(t).elev > 1.5 && sunNow(t + 300e3).elev <= 1.5;
+      for (const from of [fc.t + 600e3, fc.t0]) for (let t = from; t < fc.t1; t += 300e3) if (low(t)) return moveForecast(t, true);
+    });
+  }
+
   function goToCam(name) {
     const preset = camPresets[name];
     activeCam = name;
     cam.goalTarget = [...preset.target]; cam.goalYaw = preset.yaw; cam.goalPitch = preset.pitch; cam.goalDist = preset.dist;
-    if (!liveOn) { params.sunElev = preset.sunElev; liveSunBearing = liveMoon = null; }
+    if (!liveOn && !fc.on) { params.sunElev = preset.sunElev; liveSunBearing = liveMoon = null; }
     document.querySelectorAll('.cam-btn').forEach(b => {
       for (const c of ['ring-2', 'ring-[var(--primary)]']) b.classList.toggle(c, b.dataset.cam === name);
     });
@@ -4170,19 +4366,23 @@
   let condition = 'live';
   const DAY_DEFAULTS = { sets: 1.0, tide: MSL, wind: 0.46, marine: 0.08, bloom: 0.0 };
   function setCondition(name) {
-    if (condition === 'live' && name !== 'live') Object.assign(params, DAY_DEFAULTS); // live readings stay in Live
+    const real = n => n === 'live' || n === 'forecast', keep = condition === 'live' && name === 'forecast';
+    if (real(condition) && !real(name)) Object.assign(params, DAY_DEFAULTS); // live readings stay in Live
     condition = name;
+    fc.on = name === 'forecast';
+    fcPanel.classList.toggle('hidden', !fc.on);
     sets.live = null;
     liveStop();
-    if (name !== 'live') showLive('');
-    Object.assign(params, CONDITIONS[name] || CONDITIONS.typical);
+    if (!real(name)) showLive('');
+    if (!keep) Object.assign(params, CONDITIONS[name] || CONDITIONS.typical);
     camPresets = camSets[name];
     document.querySelectorAll('.cond-btn').forEach(b => {
       for (const c of ['ring-2', 'ring-[var(--primary)]']) b.classList.toggle(c, b.dataset.cond === name);
     });
-    resetSea();
+    if (!keep) resetSea();
     goToCam(activeCam);
     if (name === 'live') goLive();
+    if (fc.on) goForecast();
   }
   document.querySelectorAll('.cond-btn').forEach(b => b.addEventListener('click', () => setCondition(b.dataset.cond)));
 
@@ -4218,7 +4418,7 @@
   })();
   // Turns catalogue positions into scene directions. Live uses this minute; by hand it is about 9 pm tonight.
   function skyTurn() {
-    const r = Math.PI / 180, day = 86400000, ms = liveMoon ? Date.now() : Math.floor(Date.now() / day) * day + 5 * 3600000;
+    const r = Math.PI / 180, day = 86400000, ms = liveMoon ? viewTime() : Math.floor(Date.now() / day) * day + 5 * 3600000;
     const n = ms / day + 2440587.5 - 2451545.0, lst = (280.46062 + 360.98564737 * n - 117.257) * r, lat = 32.866 * r;
     const cl = Math.cos(lst), sl = Math.sin(lst), cp = Math.cos(lat), sp = Math.sin(lat);
     const E = [-sl, cl, 0], N = [-sp * cl, -sp * sl, cp], U = [cp * cl, cp * sl, sp];

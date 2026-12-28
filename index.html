@@ -197,7 +197,7 @@
           <span class="text-[var(--muted-foreground)]">Sun Elevation (&theta;&#9737;)</span>
           <span id="valSun" class="font-mono tabular-nums font-medium">22&deg;</span>
         </div>
-        <input id="slSun" type="range" min="4" max="68" step="1" value="34" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <input id="slSun" type="range" min="-18" max="68" step="1" value="34" class="w-full accent-[var(--primary)] cursor-pointer" />
       </label>
 
       <label class="block space-y-1">
@@ -351,13 +351,38 @@
   // The pier points about 289 deg true: twice a year the sun sets straight down it ("Scrippshenge").
   // Afternoon sun path for those dates, turned into scene axes (+x along the pier, +y south).
   let liveSunBearing = null; // set in Live mode: the sun's real bearing right now
+  let liveMoon = null;       // likewise the moon's elevation and bearing
+  const compassDir = (elDeg, bearing) => {
+    const el = elDeg * Math.PI / 180, az = 289.0 * Math.PI / 180 - bearing;
+    return [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+  };
   function sunDirection(elevDeg) {
     const el = elevDeg * Math.PI / 180, lat = 32.866 * Math.PI / 180, dec = 16.0 * Math.PI / 180;
     const c = (Math.sin(dec) - Math.sin(lat) * Math.sin(el)) / (Math.cos(lat) * Math.cos(el));
     const bearing = liveSunBearing !== null ? liveSunBearing : 2.0 * Math.PI - Math.acos(Math.max(-1.0, Math.min(1.0, c)));
-    const az = 289.0 * Math.PI / 180 - bearing;
-    return [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+    return compassDir(elevDeg, bearing);
   }
+
+  // What lights the scene, from the sun's elevation and the moon. By day this is just the sun.
+  // Real moonlight is some 400,000 times weaker than sunlight; this is what an adapted eye, or a long exposure, sees.
+  const ramp = (a, b, v) => { const t = Math.max(0.0, Math.min(1.0, (v - a) / (b - a))); return t * t * (3.0 - 2.0 * t); };
+  function lighting() {
+    const el = params.sunElev, sun = sunDirection(el);
+    const moon = liveMoon ? compassDir(liveMoon.elev, liveMoon.bearing) : compassDir(32.0, 4.0); // by hand: a half moon to the southwest
+    const lit = 0.5 - 0.5 * (sun[0] * moon[0] + sun[1] * moon[1] + sun[2] * moon[2]); // share of its face that is lit
+    const day = ramp(-6.0, 3.0, el), dark = 1.0 - ramp(-10.0, -3.0, el);
+    const moonlight = dark * ramp(-0.01, 0.14, moon[2]) * (0.10 + 0.90 * Math.pow(lit, 1.6)) * ramp(0.01, 0.06, lit);
+    const byMoon = el < -3.0;
+    const fill = 1.0 - ramp(-7.0, 2.0, el);
+    return {
+      sun, moon, lit, dark,
+      key: byMoon ? moon : sun,
+      keyCol: byMoon ? [0.64, 0.79, 1.0, 0.42 * moonlight] : [0.0, 0.0, 0.0, ramp(-2.0, 3.5, el)],
+      sky: [day, ramp(-17.0, -5.0, el) * (1.0 - day), 0.055 + 0.945 * ramp(-9.0, 3.0, el) + 0.09 * moonlight, moonlight],
+      lamp: [1.0 - ramp(-5.0, 1.5, el), 0.050 * fill, 0.064 * fill, 0.096 * fill]
+    };
+  }
+  let light = lighting();
 
   // Solver grid. Cross-shore cells are 0.55 m through the swash and inner surf, then stretch
   // smoothly to ~1.4 m offshore, where waves are long and the water is deep.
@@ -1470,6 +1495,12 @@
     uniform float uEdge;  // where the solver hands over to the analytic swell
     uniform float uMarine; // marine layer amount
     uniform float uHaze;   // extinction per metre
+    // Day and night. uSunDir is whichever light dominates: the sun, or the moon once the sun is well down.
+    uniform vec3 uSunTrue; // the sun itself, also below the horizon
+    uniform vec3 uMoonDir;
+    uniform vec4 uKey;     // colour of the moon as a light, strength of the sun or moon light
+    uniform vec4 uSky;     // daylight sky 0..1, twilight 0..1, light inside water 0..1, moonlight 0..1
+    uniform vec4 uLamp;    // lamps and windows 0..1; night fill light rgb
     uniform sampler2D uCoast;    // along the coast: shoreline x, height factor of swell 1 and 2
     uniform sampler2D uLandNear; // real terrain, fine patch around the pier
     uniform sampler2D uLandFar;  // real terrain, La Jolla to Torrey Pines
@@ -1624,7 +1655,64 @@
       return shadow;
     }
 
-    vec3 evalSky(vec3 dir, vec3 sunDir, float time, bool withSunDisc) {
+    // Night sky just above the horizon: city glow over land, the last of the sunset around the sun's bearing
+    vec3 nightHorizon(vec3 d) {
+      vec2 flat2 = normalize(d.xy + vec2(1e-4, 0.0));
+      float toSun = 0.5 + 0.5 * dot(flat2, normalize(uSunTrue.xy + vec2(1e-4, 0.0)));
+      vec3 c = vec3(0.020, 0.028, 0.046) + vec3(0.050, 0.036, 0.024) * smoothstep(-0.2, 1.0, dot(flat2, vec2(-0.80, 0.60)));
+      c += vec3(0.030, 0.040, 0.058) * uSky.w;
+      c += (vec3(0.10, 0.11, 0.17) + vec3(0.78, 0.27, 0.08) * pow(toSun, 5.0) * uSky.y) * uSky.y;
+      return mix(c, vec3(0.055, 0.054, 0.056) + vec3(0.05, 0.055, 0.07) * uSky.w + vec3(0.12, 0.10, 0.12) * uSky.y, smoothstep(0.1, 0.8, uMarine));
+    }
+
+    vec3 nightSky(vec3 d, float time, bool withDiscs) {
+      float up = max(d.z, 0.0);
+      float layer = smoothstep(0.1, 0.8, uMarine);
+      vec3 zenith = vec3(0.007, 0.011, 0.026) + vec3(0.014, 0.022, 0.044) * uSky.w + vec3(0.03, 0.06, 0.16) * uSky.y;
+      zenith = mix(zenith, vec3(0.050, 0.050, 0.054) + vec3(0.05, 0.055, 0.07) * uSky.w + vec3(0.10, 0.09, 0.12) * uSky.y, layer);
+      vec3 col = mix(zenith, nightHorizon(d), exp(-up * 6.5));
+      float moonCos = dot(d, uMoonDir);
+      float cloud = 0.0;
+      if (d.z > 0.015) {
+        vec2 cloudUV = d.xy / (d.z + 0.14) * 1.1 + vec2(time * 0.006, time * 0.004);
+        float c1 = fbm(cloudUV * 1.15), c2 = fbm(cloudUV * 2.5 + vec2(c1 * 0.75));
+        cloud = smoothstep(0.49, 0.77, c1 * 0.65 + c2 * 0.35) * smoothstep(0.015, 0.22, d.z);
+        vec3 cloudCol = vec3(0.030, 0.030, 0.036) + vec3(0.075, 0.090, 0.125) * uSky.w * (0.5 + 1.6 * pow(max(moonCos, 0.0), 12.0)) + vec3(0.16, 0.09, 0.12) * uSky.y;
+        col = mix(col, cloudCol, cloud * 0.6 * (1.0 - layer));
+      }
+      float clearAir = (1.0 - layer) * (1.0 - cloud * 0.85);
+      col += vec3(0.62, 0.74, 1.0) * uSky.w * (0.16 * pow(max(moonCos, 0.0), 420.0) + 0.045 * pow(max(moonCos, 0.0), 22.0)) * mix(1.0, 0.4, layer);
+      if (withDiscs) {
+        vec3 behind = col; // no stars in front of the moon's dark side
+        // stars: one per cell of a grid cut by the unit sphere, dimmed near the horizon
+        vec3 g = floor(d * 80.0);
+        vec2 id = g.xy + g.z * vec2(17.3, 59.1);
+        float h = hash21(id);
+        if (h > 0.86) {
+          vec3 star = normalize(g + 0.25 + 0.5 * vec3(hash21(id + 3.1), hash21(id + 7.7), hash21(id + 11.9)));
+          float mag = pow((h - 0.86) * 7.14, 11.0), r = length(d - star);
+          float w = 0.0007 + 0.0007 * mag;
+          float tw = 0.82 + 0.18 * sin(time * (2.0 + 5.0 * h) + h * 400.0);
+          col += mix(vec3(1.0, 0.86, 0.70), vec3(0.78, 0.88, 1.0), hash21(id + 23.0)) * (0.07 + 1.3 * mag) * tw * exp(-r * r / (w * w))
+               * smoothstep(0.02, 0.30, d.z) * clearAir * (1.0 - uSky.y) * (1.0 - 0.45 * uSky.w);
+        }
+        // the moon: a sphere lit from where the sun really is, so its phase and tilt come out right
+        const float MOON_R = 0.0125;
+        vec3 off = (d - uMoonDir * moonCos) / MOON_R;
+        float r2 = dot(off, off);
+        if (moonCos > 0.0 && r2 < 1.1) {
+          vec3 n = off - uMoonDir * sqrt(max(0.0, 1.0 - r2));
+          float lit = smoothstep(-0.03, 0.12, dot(n, uSunTrue));
+          float maria = 0.72 + 0.28 * smoothstep(0.36, 0.60, fbm(off.yz * 1.7 + off.x + 4.0));
+          float edge = 1.0 - smoothstep(0.90, 1.06, r2);
+          vec3 face = mix(vec3(1.15, 0.72, 0.42), vec3(1.0, 0.98, 0.92), smoothstep(0.02, 0.30, uMoonDir.z)) * maria * 0.95;
+          col = mix(col, mix(behind + 0.004, face, lit), edge * (1.0 - layer) * (1.0 - cloud * 0.55));
+        }
+      }
+      return col;
+    }
+
+    vec3 daySky(vec3 dir, vec3 sunDir, float time, bool withSunDisc) {
       vec3 d = normalize(dir);
       float elev = max(d.z, 0.0);
       float sunWarm = 1.0 - smoothstep(0.05, 0.42, max(sunDir.z, 0.02));
@@ -1661,20 +1749,69 @@
       return mix(col, mistCol, mist * 0.56 * (1.0 - layer));
     }
 
-    // Coastal stratus: hides the sun disc, flattens shadows, turns everything soft grey
-    vec3 stratus(float warm) { return mix(vec3(0.60, 0.655, 0.70), vec3(0.72, 0.60, 0.55), warm); }
-    vec3 sunLightColor(vec3 sunDir) {
-      float sunWarm = 1.0 - smoothstep(0.05, 0.42, max(sunDir.z, 0.02));
-      return mix(vec3(1.06, 1.00, 0.92), vec3(1.30, 0.62, 0.28), sunWarm) * 2.40 * mix(1.0, 0.14, smoothstep(0.15, 0.9, uMarine));
+    vec3 evalSky(vec3 dir, float time, bool withDiscs) {
+      if (uSky.x > 0.999) return daySky(dir, uSunTrue, time, withDiscs);
+      vec3 c = nightSky(normalize(dir), time, withDiscs);
+      return uSky.x > 0.001 ? mix(c, daySky(dir, uSunTrue, time, withDiscs), uSky.x) : c;
     }
 
-    vec3 fogColorAt(vec3 viewDir, vec3 sunDir) {
+    // Pier lamps: on every third bent, hung over the north rail
+    const float LAMP_Y = 11.36;
+    vec3 lampAt(float idx) { return vec3(BENT_START_X + (2.0 + 3.0 * clamp(idx, 0.0, floor((LAST_BENT - 2.0) / 3.0))) * BENT_SPACING, LAMP_Y, PIER_DECK_Z + 3.70); }
+    float lampIndex(float x) { return round((x - BENT_START_X - 2.0 * BENT_SPACING) / (3.0 * BENT_SPACING)); }
+    // the deck keeps the lamps from shining on what lies under it
+    float lampSeen(vec3 P, vec3 lamp) {
+      if (P.z > PIER_DECK_Z - 0.3) return 1.0;
+      float y = mix(P.y, lamp.y, (PIER_DECK_Z + 0.3 - P.z) / (lamp.z - P.z));
+      return smoothstep(0.0, 0.25, PIER_Y - PIER_HALF_W - y) + smoothstep(0.0, 0.25, y - PIER_Y - PIER_HALF_W);
+    }
+    vec3 lampLight(vec3 P, vec3 N) {
+      if (uLamp.x < 0.001 || abs(P.y - LAMP_Y) > 60.0 || P.x < PIER_X0 - 40.0 || P.x > PIER_X1 + 40.0) return vec3(0.0);
+      float i0 = lampIndex(P.x), sum = 0.0;
+      for (float k = -1.0; k < 1.5; k += 1.0) {
+        vec3 lamp = lampAt(i0 + k), to = lamp - P;
+        if (k != 0.0 && (i0 + k < 0.0 || i0 < 0.0 || i0 + k > floor((LAST_BENT - 2.0) / 3.0))) continue;
+        float d2 = dot(to, to);
+        vec3 l = to / sqrt(d2);
+        sum += (0.25 + 0.75 * max(dot(N, l), 0.0)) * smoothstep(0.0, 0.35, l.z) * lampSeen(P, lamp) * 26.0 / (d2 + 6.0) * exp(-d2 / 700.0);
+      }
+      return vec3(1.0, 0.70, 0.36) * sum * uLamp.x;
+    }
+    // Reflection of the nearest lamp along the mirror ray
+    vec3 lampGlint(vec3 P, vec3 R, float sharp) {
+      if (uLamp.x < 0.001 || abs(R.y) < 1e-3) return vec3(0.0);
+      float t = (LAMP_Y - P.y) / R.y;
+      if (t < 0.0 || t > 400.0) return vec3(0.0);
+      float i = (P.x + R.x * t - BENT_START_X - 2.0 * BENT_SPACING) / (3.0 * BENT_SPACING), sum = 0.0;
+      for (float k = 0.0; k < 1.5; k += 1.0) { // the lamps either side of where the ray passes
+        vec3 lamp = lampAt(floor(i) + k), to = lamp - P;
+        float dl = length(to);
+        sum += pow(max(dot(R, to / dl), 0.0), sharp) * lampSeen(P, lamp) * exp(-dl / 160.0);
+      }
+      return vec3(1.0, 0.68, 0.34) * sum * uLamp.x;
+    }
+    vec3 ambientLight(vec3 P, vec3 N, float time) {
+      return evalSky(vec3(0.0, 0.0, 1.0), time, false) + uLamp.yzw + (uLamp.x > 0.001 ? lampLight(P, N) : vec3(0.0));
+    }
+
+    vec3 sunLightColor(vec3 sunDir) {
+      if (uKey.r > 0.0) return uKey.rgb * uKey.a * mix(1.0, 0.14, smoothstep(0.15, 0.9, uMarine));
+      float sunWarm = 1.0 - smoothstep(0.05, 0.42, max(sunDir.z, 0.02));
+      return mix(vec3(1.06, 1.00, 0.92), vec3(1.30, 0.62, 0.28), sunWarm) * 2.40 * uKey.a * mix(1.0, 0.14, smoothstep(0.15, 0.9, uMarine));
+    }
+
+    vec3 dayFog(vec3 viewDir, vec3 sunDir) {
       float sunWarm = 1.0 - smoothstep(0.05, 0.42, max(sunDir.z, 0.02));
       float sunCos = max(dot(normalize(viewDir), sunDir), 0.0);
       vec3 baseFog = mix(vec3(0.68, 0.80, 0.89), vec3(0.90, 0.54, 0.36), sunWarm);
       vec3 sunFog = mix(vec3(0.96, 0.94, 0.88), vec3(1.04, 0.64, 0.34), sunWarm);
       vec3 clear = mix(baseFog, sunFog, pow(sunCos, 4.0) * 0.58);
       return mix(clear, mix(vec3(0.60, 0.655, 0.70), vec3(0.72, 0.60, 0.55), sunWarm), smoothstep(0.1, 0.8, uMarine));
+    }
+
+    vec3 fogColorAt(vec3 viewDir) {
+      if (uSky.x > 0.999) return dayFog(viewDir, uSunTrue);
+      return mix(nightHorizon(normalize(viewDir)), dayFog(viewDir, uSunTrue), uSky.x);
     }
 
     vec3 acesTonemap(vec3 x) {
@@ -1705,7 +1842,7 @@
     void main() {
       vec4 farP = uInvVP * vec4(vNdc, 1.0, 1.0);
       vec3 dir = normalize(farP.xyz / farP.w - uCamPos);
-      fragColor = vec4(acesTonemap(evalSky(dir, uSunDir, uTime, true)), 1.0);
+      fragColor = vec4(acesTonemap(evalSky(dir, uTime, true)), 1.0);
     }
   `;
 
@@ -1791,7 +1928,7 @@
       float NdotL = max(dot(N, L), 0.0), NdotV = max(dot(N, V), 0.001), NdotH = max(dot(N, H), 0.0);
 
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.65), L, uTime, false) * 0.55;
+      vec3 skyAmb = ambientLight(vWorldPos, N, uTime) * 0.55;
       float pShad = pierShadowFactor(vWorldPos, L);
       albedo *= mix(mix(0.80, 0.52, cliffMask), 1.0, wet * (1.0 - cliffMask)); // wet sand is already dark
       vec3 col = albedo * (skyAmb + sunCol * NdotL * 0.74 * pShad);
@@ -1799,9 +1936,11 @@
       float wetMirror = smoothstep(0.30, 0.95, wet) * (1.0 - cliffMask);
       float fresnel = mix(0.02, 0.045, wetMirror) + (1.0 - mix(0.02, 0.045, wetMirror)) * pow(1.0 - NdotV, 5.0);
       vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
-      col = mix(col, evalSky(R, L, uTime, false) * mix(0.65, 1.0, pShad), fresnel * wetMirror * 0.88);
+      col = mix(col, evalSky(R, uTime, false) * mix(0.65, 1.0, pShad), fresnel * wetMirror * 0.88);
       col += sunCol * (pow(NdotH, mix(24.0, 260.0, wetMirror)) * mix(0.04, 1.35, wetMirror)
            + pow(NdotH, 90.0) * smoothstep(0.78, 0.96, grain2) * (1.0 - wetMirror) * (1.0 - cliffMask) * 0.55) * NdotL * pShad;
+
+      col += lampGlint(vWorldPos, R, 500.0) * wetMirror * min(0.5, 0.06 + 3.0 * fresnel);
 
       if (cliffMask < 0.1 && hWater < 0.008 && foamLace > 0.05) {
         float web = 1.0 - smoothstep(0.02, 0.22, voronoiEdge(p * 3.8 + vec2(fbm(p * 1.4), fbm(p * 1.4 + 9.0)) * 2.4));
@@ -1810,7 +1949,7 @@
         col = mix(col, foamCol, clamp(scum * 0.55, 0.0, 0.75));
       }
       float dist = length(uCamPos - vWorldPos);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
@@ -1835,9 +1974,9 @@
     void main() {
       vec3 N = normalize(vNormal), V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir), H = normalize(V + L);
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.65), L, uTime, false) * 0.58;
+      vec3 skyAmb = ambientLight(vWorldPos, N, uTime) * 0.58;
       if (vMat > 3.5) {
-        float sunsetBoost = 1.0 + 2.2 * (1.0 - smoothstep(0.08, 0.45, max(L.z, 0.02)));
+        float sunsetBoost = 1.0 + 2.2 * (1.0 - smoothstep(0.08, 0.45, max(uSunTrue.z, 0.02)));
         fragColor = vec4(acesTonemap(vec3(1.4, 0.95, 0.42) * sunsetBoost), 1.0);
         return;
       }
@@ -1874,16 +2013,16 @@
 
       float NdotL = max(dot(N, L), 0.0), NdotH = max(dot(N, H), 0.0), NdotV = max(dot(N, V), 0.001);
       float underDeckShad = (vMat < 0.5 && vWorldPos.z < PIER_DECK_Z - 0.1) ? pierShadowFactor(vWorldPos, L) : 1.0;
-      vec3 bounceCol = vec3(0.08, 0.32, 0.36) * (0.4 + 0.6 * max(L.z, 0.1));
+      vec3 bounceCol = vec3(0.08, 0.32, 0.36) * (0.4 + 0.6 * max(L.z, 0.1)) * uSky.z;
       vec3 col = albedo * (skyAmb * ao + bounceCol * max(0.0, -N.z * 0.5 + 0.5) * 0.24 + sunCol * NdotL * 0.78 * underDeckShad);
       col += sunCol * pow(NdotH, mix(220.0, 22.0, rough)) * mix(0.95, 0.08, rough) * NdotL * underDeckShad;
       if (vMat < 0.5 && rough < 0.4) {
         float fr = 0.04 + 0.96 * pow(1.0 - NdotV, 5.0);
         vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
-        col = mix(col, evalSky(R, L, uTime, false), fr * (1.0 - rough) * 0.45);
+        col = mix(col, evalSky(R, uTime, false), fr * (1.0 - rough) * 0.45);
       }
       float dist = length(uCamPos - vWorldPos);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
@@ -2070,23 +2209,25 @@
 
       float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
       vec3 R = reflect(-V, N); R.z = max(R.z, 0.015);
-      vec3 skyRefl = evalSky(R, L, uTime, false) * mix(0.62, 1.0, pShad) * mix(0.55, 1.0, barrelShad);
+      vec3 skyRefl = evalSky(R, uTime, false) * mix(0.62, 1.0, pShad) * mix(0.55, 1.0, barrelShad);
 
       vec2 bedPos = vWorldPos.xy + N.xy * min(h * 0.38, 0.65);
       vec3 bedSand = mix(vec3(0.48, 0.43, 0.33), vec3(0.30, 0.28, 0.22), fbm(bedPos * 0.35));
       float caust = waterCaustics(bedPos + 1.3 * vec2(fbm(bedPos * 0.8 + uTime * 0.10), fbm(bedPos * 0.8 + 7.0 - uTime * 0.08)), uTime);
       vec3 sunCol = sunLightColor(L);
-      vec3 litBed = bedSand * (0.42 + 0.85 * max(L.z, 0.1) * sunCol * 0.45 * pShad * barrelShad)
+      vec3 litBed = bedSand * (0.42 * uSky.z + 0.85 * max(L.z, 0.1) * sunCol * 0.45 * pShad * barrelShad)
                   + sunCol * caust * exp(-h * 0.85) * (1.0 - foamCoverEst * 0.85) * max(L.z, 0.15) * pShad * barrelShad * 0.15 * smoothstep(0.02, 0.35, h);
 
       vec3 transmittance = exp(-vec3(0.68, 0.21, 0.15) * (h / max(0.32, NdotV)) * 1.45);
       vec3 deepScatter = mix(vec3(0.010, 0.072, 0.125), vec3(0.018, 0.155, 0.185), smoothstep(0.0, 0.6, max(L.z, 0.0)));
-      vec3 waterVolume = mix(vec3(0.035, 0.30, 0.28), deepScatter, smoothstep(0.35, 3.0, h)) * mix(0.68, 1.0, pShad) * barrelShad;
+      vec3 waterVolume = mix(vec3(0.035, 0.30, 0.28), deepScatter, smoothstep(0.35, 3.0, h)) * mix(0.68, 1.0, pShad) * barrelShad * uSky.z;
       vec3 waterCol = mix(mix(waterVolume, litBed, transmittance), skyRefl, clamp(fresnel * 0.96, 0.0, 0.96));
 
       vec3 H = normalize(V + L);
       float NdotH = max(dot(N, H), 0.0);
       waterCol += sunCol * (pow(NdotH, 620.0) * 4.0 + pow(NdotH, 64.0) * 0.34) * (1.0 - foamCoverEst * 0.88) * smoothstep(0.0, 0.08, L.z) * pShad * barrelShad;
+
+      waterCol += lampGlint(vWorldPos, R, 900.0) * min(1.0, 0.12 + 5.0 * fresnel) * (1.0 - foamCoverEst * 0.88);
 
       // Flow-advected cellular foam
       float fCycle = 3.8;
@@ -2106,14 +2247,14 @@
 
       if (totalFoam > 0.005) {
         vec3 foamN = normalize(Ngeom + vec3((fineFoam - 0.5) * 0.45, (cellEdge - 0.3) * 0.35, 0.25));
-        vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.52;
+        vec3 skyAmb = ambientLight(vWorldPos, foamN, uTime) * 0.52;
         vec3 foamLit = vec3(0.95, 0.97, 0.99) * (skyAmb * 0.82 + sunCol * (0.18 + 0.72 * max(dot(foamN, L), 0.0)) * pShad * barrelShad);
         foamLit *= mix(0.76, 1.0, smoothstep(-0.2, 0.6, foamN.z) * 0.6 + 0.4 * fineFoam);
         waterCol = mix(waterCol, foamLit, totalFoam);
       }
 
       float edgeAlpha = max(smoothstep(0.002, 0.024, h), totalFoam * smoothstep(0.0018, 0.010, h));
-      waterCol = mix(waterCol, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.98));
+      waterCol = mix(waterCol, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.98));
       fragColor = vec4(acesTonemap(waterCol), clamp(edgeAlpha, 0.0, 1.0));
     }
   `;
@@ -2185,7 +2326,7 @@
       // 1. Rich Translucent Pacific Ocean Body + Luminous Emerald-Jade Subsurface Scattering!
       vec3 deepWater = vec3(0.010, 0.095, 0.145);
       vec3 innerTubeCol = vec3(0.012, 0.24, 0.25); // cool shadowed aqua inside the hollow barrel
-      vec3 baseWater = mix(deepWater, innerTubeCol, isInnerTube * 0.85) * mix(0.30, 1.0, smoothstep(0.02, 0.40, L.z));
+      vec3 baseWater = mix(deepWater, innerTubeCol, isInnerTube * 0.85) * mix(0.30, 1.0, smoothstep(0.02, 0.40, L.z)) * uSky.z;
 
       // Glowing sunlit emerald translucency right through the thin overhanging roof & falling lip!!
       vec3 sunCol = sunLightColor(L);
@@ -2198,7 +2339,7 @@
       float fresnel = 0.025 + 0.975 * pow(1.0 - NdotV, 4.8);
       vec3 R = reflect(-V, N);
       R.z = max(R.z, 0.01);
-      vec3 skyRefl = evalSky(R, L, uTime, false) * mix(0.55, 1.0, pShad);
+      vec3 skyRefl = evalSky(R, uTime, false) * mix(0.55, 1.0, pShad);
       // Inside the hollow barrel, darken sky reflection slightly for dramatic cave-like contrast!
       skyRefl *= mix(1.0, 0.52, isInnerTube * curl);
 
@@ -2221,14 +2362,14 @@
 
       if (totalFoam > 0.01) {
         vec3 foamN = normalize(N + vec3((foamNoise - 0.5) * 0.5, (cellWeb - 0.4) * 0.4, 0.25));
-        vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.55;
+        vec3 skyAmb = ambientLight(vWorldPos, foamN, uTime) * 0.55;
         vec3 foamLit = vec3(0.96, 0.98, 1.0) * (skyAmb * 0.85 + sunCol * (0.22 + 0.75 * max(dot(foamN, L), 0.0)) * pShad);
         // Subtle cool-teal shadow on the underside of the curling foam lip
         foamLit *= mix(0.74, 1.0, clamp(foamN.z * 0.5 + 0.55, 0.0, 1.0));
         col = mix(col, foamLit, totalFoam);
       }
 
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.96));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.96));
       fragColor = vec4(acesTonemap(col), toeAlpha);
     }
   `;
@@ -2288,7 +2429,7 @@
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 L = normalize(uSunDir);
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.6), L, uTime, false) * 0.62;
+      vec3 skyAmb = ambientLight(vWorldPos, N, uTime) * 0.62;
 
       // Dense turquoise-tinted water at base -> brilliant backlit white aerated spray higher up!
       vec3 baseAqua = vec3(0.68, 0.86, 0.88);
@@ -2305,7 +2446,7 @@
       col += sunCol * pow(max(dot(N, H), 0.0), 90.0) * (1.0 - v) * 0.55;
 
       float dist = length(uCamPos - vWorldPos);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.92));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.92));
 
       fragColor = vec4(acesTonemap(col), clamp(mask * 0.92, 0.0, 0.94));
     }
@@ -2371,7 +2512,7 @@
       float fade = smoothstep(0.0, 0.12, vLife) * (1.0 - smoothstep(0.35, 1.0, vLife));
       vec3 V = normalize(uCamPos - vWorldPos), L = normalize(uSunDir);
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.55), L, uTime, false) * 0.58;
+      vec3 skyAmb = ambientLight(vWorldPos, vec3(0.0, 0.0, 1.0), uTime) * 0.58;
       float backScatter = pow(max(dot(-V, L), 0.0), 3.4) * 1.25;
       vec3 col = vec3(0.96, 0.98, 1.0) * (skyAmb * 0.78 + sunCol * (0.42 + backScatter));
 
@@ -2379,7 +2520,7 @@
         ? (exp(-r2 * 2.8) * (1.0 - r2) * fade * 0.20)
         : (smoothstep(1.0, 0.15, r2) * fade * 0.72);
       float dist = length(uCamPos - vWorldPos);
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.9));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.9));
       fragColor = vec4(acesTonemap(col), alpha);
     }
   `;
@@ -2405,7 +2546,7 @@
       if (vCol.a < 0.5 && dot(N, V) < 0.0) N = -N;
       float dist = length(uCamPos - vWorldPos);
       vec3 sunCol = sunLightColor(L);
-      vec3 skyAmb = evalSky(vec3(0.0, 0.0, 0.65), L, uTime, false) * 0.58;
+      vec3 skyAmb = ambientLight(vWorldPos, N, uTime) * 0.58;
       vec3 albedo = vCol.rgb;
       vec3 glass = vec3(0.0);
       if (vCol.a > 0.5) {
@@ -2416,14 +2557,14 @@
         float win = smoothstep(0.08, 0.11, f.x) * smoothstep(0.92, 0.89, f.x) * smoothstep(0.38, 0.41, f.y) * smoothstep(0.80, 0.77, f.y);
         win = mix(win, 0.30, smoothstep(250.0, 700.0, dist));
         vec3 R = reflect(-V, N); R.z = max(R.z, 0.02);
-        glass = evalSky(R, L, uTime, false) * 0.42 * win;
+        glass = evalSky(R, uTime, false) * 0.42 * win;
         // a few lights on once the sun gets low
-        glass += vec3(1.0, 0.66, 0.30) * win * step(0.62, hash21(floor(cell))) * (1.0 - smoothstep(0.08, 0.22, L.z)) * 0.8;
+        glass += vec3(1.0, 0.66, 0.30) * win * step(0.62, hash21(floor(cell))) * (1.0 - smoothstep(0.08, 0.22, uSunTrue.z)) * mix(0.55, 0.8, uSky.x);
         albedo *= (0.93 + 0.12 * valueNoise(vec2(along * 1.7, vWorldPos.z * 0.4))) * (1.0 - 0.80 * win);
       }
       float sh = dist < 400.0 ? pierShadowFactor(vWorldPos, L) : 1.0;
       vec3 col = albedo * (skyAmb * (0.72 + 0.28 * N.z) + sunCol * max(dot(N, L), 0.0) * 0.74 * sh) + glass;
-      col = mix(col, fogColorAt(vWorldPos - uCamPos, L), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
+      col = mix(col, fogColorAt(vWorldPos - uCamPos), clamp(1.0 - exp(-dist * uHaze), 0.0, 0.94));
       fragColor = vec4(acesTonemap(col), 1.0);
     }
   `;
@@ -3060,7 +3201,7 @@
     H1: ['H1', v => v.toFixed(2) + ' m'], H2: ['H2', v => v.toFixed(2) + ' m'],
     Dir: ['dir', v => compass(v) + ' ' + Math.round(v) + '°'], Angle: ['crossDeg', v => Math.round(v) + '°'],
     Period: ['period', v => v.toFixed(1) + ' s'], Slope: ['slope', v => v.toFixed(3)], Tide: ['tide', fmtTide],
-    Wind: ['wind', v => v.toFixed(2)], Sun: ['sunElev', v => Math.round(v) + '°'],
+    Wind: ['wind', v => v.toFixed(2)], Sun: ['sunElev', v => (v < -0.5 ? '\u2212' : '') + Math.abs(Math.round(v)) + '°' + (v < -12 ? ' night' : v < -0.8 ? ' dusk' : '')],
     Marine: ['marine', v => Math.round(v * 100) + '%'], TimeScale: ['timeScale', v => v.toFixed(2) + '×']
   };
   for (const [id, [key, fmt]] of Object.entries(SLIDERS)) {
@@ -3069,8 +3210,8 @@
       params[key] = parseFloat(el.value);
       out.textContent = fmt(params[key]);
       if (id === 'Slope') rebuildBathymetry(false);
-      if (id === 'Sun') liveSunBearing = null;
-      if (!['TimeScale', 'Marine', 'Slope'].includes(id)) liveTouched();
+      if (id === 'Sun') liveSunBearing = liveMoon = null;
+      if (!['TimeScale', 'Slope'].includes(id)) liveTouched();
     });
   }
 
@@ -3123,7 +3264,7 @@
   let liveOn = false, liveTimer = 0, liveRun = 0;
   const liveStatus = document.getElementById('liveStatus');
   function showLive(text) { liveStatus.textContent = text; liveStatus.classList.toggle('hidden', !text); }
-  function liveStop() { liveOn = false; liveRun++; clearTimeout(liveTimer); liveSunBearing = null; }
+  function liveStop() { liveOn = false; liveRun++; clearTimeout(liveTimer); }
   function liveTouched() { if (liveOn) { liveStop(); showLive('Live updates stopped because you changed a setting. Press Live Now to resume.'); } }
   const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
   const clock = ms => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
@@ -3140,6 +3281,34 @@
     return { elev: el / r, bearing: (az + 2 * Math.PI) % (2 * Math.PI) };
   }
 
+  // The moon likewise: the main terms of its orbit, as seen from the pier rather than Earth's centre (good to about half a degree)
+  function moonNow(ms) {
+    const r = Math.PI / 180, n = ms / 86400000 + 2440587.5 - 2451545.0;
+    const M = (134.963 + 13.064993 * n) * r, F = (93.272 + 13.229350 * n) * r, D = (297.850 + 12.190749 * n) * r, Ms = (357.529 + 0.98560028 * n) * r;
+    const lon = (218.316 + 13.176396 * n + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(Ms) - 0.114 * Math.sin(2 * F)) * r;
+    const b = (5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) + 0.278 * Math.sin(M - F) + 0.173 * Math.sin(2 * D - F)) * r, eps = 23.439 * r;
+    const ra = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(b) * Math.sin(eps), Math.cos(lon));
+    const dec = Math.asin(Math.sin(b) * Math.cos(eps) + Math.cos(b) * Math.sin(eps) * Math.sin(lon));
+    const H = (280.46062 + 360.98564737 * n - 117.257) * r - ra, lat = 32.866 * r;
+    const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
+    const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));
+    return { elev: el / r - 0.95 * Math.cos(el), bearing: (az + 2 * Math.PI) % (2 * Math.PI) };
+  }
+  // Sun and moon where they are this minute; worked out here, so it needs no feed
+  let lastLiveLight = 0;
+  function liveLight() {
+    const now = Date.now(), sun = sunNow(now);
+    params.sunElev = Math.min(80, sun.elev); liveSunBearing = sun.bearing; liveMoon = moonNow(now);
+    document.getElementById('slSun').value = params.sunElev;
+    document.getElementById('valSun').textContent = SLIDERS.Sun[1](params.sunElev);
+  }
+  function nightNote() {
+    if (params.sunElev > -0.8) return '';
+    const l = lighting(), up = liveMoon.elev > 0;
+    return (params.sunElev < -12 ? ' It is night there' : ' It is twilight there') + (up ? ', with the moon ' + Math.round(l.lit * 100) + '% lit.' : ' and the moon is down.')
+      + (params.sunElev < -6 ? ' Brightened so you can see the waves.' : '');
+  }
+
   async function getJson(url) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
     try {
@@ -3150,11 +3319,27 @@
   }
   const NOAA = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9410230&datum=MLLW&units=metric&time_zone=gmt&format=json&date=latest&product=';
   const BUOY = 'https://erddap.cdip.ucsd.edu/erddap/tabledap/wave_agg.json?time,waveHs,waveTp,waveDp&station_id=%22100%22&waveFlagPrimary=1&time%3E=now-1day&orderByMax(%22time%22)';
+  const SKY = s => 'https://api.weather.gov/stations/' + s + '/observations/latest'; // airports: Miramar 11 km east, San Diego 16 km south
   const MODEL = 'https://marine-api.open-meteo.com/v1/marine?latitude=32.93&longitude=-117.39&hourly=wave_height&past_days=1&forecast_days=1&timeformat=unixtime'
     + '&current=swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period';
 
   // Turns whichever feeds answered into settings, and says what came from where
-  function readLive([tide, wind, buoy, model], now) {
+  // Marine layer 0..1 from an airport's low cloud (base under 1000 m) and visibility; null without a recent reading
+  function marineFrom(o, now) {
+    const p = o && o.properties;
+    if (!p || !(now - Date.parse(p.timestamp) < 3 * 3600e3) || !Array.isArray(p.cloudLayers) || !p.cloudLayers.length) return null;
+    const COVER = { FEW: 0.15, SCT: 0.40, BKN: 0.80, OVC: 1.0, VV: 1.0 };
+    let cover = 0, base = null;
+    for (const c of p.cloudLayers) {
+      const b = c.base && Number.isFinite(c.base.value) ? c.base.value : c.amount === 'VV' ? 0 : null, k = COVER[c.amount] || 0;
+      if (b !== null && b < 1000 && k > cover) { cover = k; base = b; }
+    }
+    const vis = p.visibility && Number.isFinite(p.visibility.value) ? Math.max(100, p.visibility.value) : null;
+    const haze = vis === null ? 0 : Math.sqrt(Math.max(0, 3 / vis - 0.0002) / 0.0045); // the haze that hides things at that distance
+    return { amount: clampTo(Math.max(0.05, 0.58 * cover, haze), 0, 1), base: cover >= 0.4 ? base : null, vis };
+  }
+
+  function readLive([tide, wind, buoy, model, skyA, skyB], now) {
     const set = {}, say = [], missing = [];
     const num = v => { const x = v === null || v === '' || v === undefined ? NaN : Number(v); return Number.isFinite(x) ? x : null; };
     const obs = r => { const d = r && r.data && r.data[0]; if (!d) return null; const at = Date.parse(d.t.replace(' ', 'T') + 'Z'); return now - at < 3 * 3600e3 ? d : null; };
@@ -3190,6 +3375,13 @@
     const td = obs(tide), wd = obs(wind);
     if (td && num(td.v) !== null) { set.tide = clampTo(num(td.v), -0.5, 2.1); say.push('Tide ' + fmtTide(num(td.v))); } else missing.push('tide');
     if (wd && num(wd.s) !== null) { set.wind = clampTo(num(wd.s) / 10, 0.05, 1.0); say.push('Wind ' + num(wd.s).toFixed(1) + ' m/s ' + (wd.dr || '')); } else missing.push('wind');
+    // the layer hugs the coast, so go by whichever airport has more of it
+    const sky = [marineFrom(skyA, now), marineFrom(skyB, now)].filter(Boolean).sort((a, b) => b.amount - a.amount)[0];
+    if (sky) {
+      set.marine = sky.amount;
+      const vis = sky.vis !== null && sky.vis < 9000 ? ', visibility ' + (sky.vis / 1000).toFixed(1) + ' km' : '';
+      say.push(sky.base !== null ? 'Low cloud at ' + Math.round(sky.base / 10) * 10 + ' m' + vis : vis ? 'Haze' + vis : 'No marine layer');
+    } else missing.push('cloud');
     return { set, say, missing };
   }
 
@@ -3197,21 +3389,21 @@
     clearTimeout(liveTimer);
     const first = !liveOn, run = ++liveRun;
     liveOn = true;
+    liveLight();
+    if (first) { Object.assign(params, DAY_DEFAULTS); syncSliders(); } // nothing set by hand carries over into Live
     if (first) showLive('Getting current conditions\u2026');
-    const got = await Promise.allSettled([getJson(NOAA + 'water_level'), getJson(NOAA + 'wind'), getJson(BUOY), getJson(MODEL)]);
+    const got = await Promise.allSettled([getJson(NOAA + 'water_level'), getJson(NOAA + 'wind'), getJson(BUOY), getJson(MODEL), getJson(SKY('KNKX')), getJson(SKY('KSAN'))]);
     if (run !== liveRun) return; // left Live mode, or a newer request is running
     const now = Date.now(), res = readLive(got.map(r => r.status === 'fulfilled' ? r.value : null), now);
     if (!res.say.length) {
-      showLive('Could not reach the live feeds. ' + (first ? 'Showing a typical day instead.' : 'Keeping the last readings.') + ' Trying again in 10 minutes.');
+      showLive('Could not reach the live feeds. ' + (first ? 'Showing typical waves, with the sun and moon as they are now.' : 'Keeping the last readings.') + ' Trying again in 10 minutes.');
     } else {
       Object.assign(params, res.set);
-      const sun = sunNow(now), night = sun.elev < 4;
-      liveSunBearing = night ? null : sun.bearing;
-      params.sunElev = night ? 4 : Math.min(80, sun.elev);
+      liveLight();
       if (first) resetSea();
       syncSliders();
-      showLive('Live: ' + res.say.join(' · ') + '.' + (night ? ' It is dark there now, so this shows sunset light.' : '')
-        + (res.missing.length ? ' No current reading for ' + res.missing.join(' or ') + '.' : ''));
+      showLive('Live: ' + res.say.join(' · ') + '.' + nightNote()
+        + (res.missing.length ? ' No current reading for ' + res.missing.join(', ').replace(/, ([^,]*)$/, ' or $1') + '.' : ''));
     }
     liveTimer = setTimeout(goLive, 600000);
   }
@@ -3220,7 +3412,7 @@
     const preset = camPresets[name];
     activeCam = name;
     cam.goalTarget = [...preset.target]; cam.goalYaw = preset.yaw; cam.goalPitch = preset.pitch; cam.goalDist = preset.dist;
-    if (!liveOn) params.sunElev = preset.sunElev;
+    if (!liveOn) { params.sunElev = preset.sunElev; liveSunBearing = liveMoon = null; }
     document.querySelectorAll('.cam-btn').forEach(b => {
       for (const c of ['ring-2', 'ring-[var(--primary)]']) b.classList.toggle(c, b.dataset.cam === name);
     });
@@ -3228,7 +3420,9 @@
   }
 
   let condition = 'typical';
+  const DAY_DEFAULTS = { tide: MSL, wind: 0.46, marine: 0.08 };
   function setCondition(name) {
+    if (condition === 'live' && name !== 'live') Object.assign(params, DAY_DEFAULTS); // live readings stay in Live
     condition = name;
     liveStop();
     if (name !== 'live') showLive('');
@@ -3244,7 +3438,7 @@
   document.querySelectorAll('.cond-btn').forEach(b => b.addEventListener('click', () => setCondition(b.dataset.cond)));
 
   document.getElementById('btnResetParams').addEventListener('click', () => {
-    Object.assign(params, { tide: MSL, wind: 0.46, marine: 0.08, timeScale: 1.0 });
+    Object.assign(params, DAY_DEFAULTS, { timeScale: 1.0 });
     setCondition(condition);
   });
 
@@ -3254,7 +3448,7 @@
   // =========================================================================
   // 12. UNIFORM CACHE & MAIN REAL-TIME RENDER LOOP
   // =========================================================================
-  const SEA = ['uTide', 'uBar', 'uEdge', 'uMarine', 'uHaze', 'uCoast', 'uLandNear', 'uLandFar'];
+  const SEA = ['uSunTrue', 'uMoonDir', 'uKey', 'uSky', 'uLamp', 'uTide', 'uBar', 'uEdge', 'uMarine', 'uHaze', 'uCoast', 'uLandNear', 'uLandFar'];
   function getLocs(prog, names) { const m = {}; for (const n of names.concat(SEA)) m[n] = gl.getUniformLocation(prog, n); return m; }
   const propLoc = getLocs(propProg, ['uVP', 'uCamPos', 'uSunDir', 'uTime']);
   const skyLoc = getLocs(skyProg, ['uInvVP', 'uCamPos', 'uSunDir', 'uTime']);
@@ -3286,6 +3480,8 @@
   function setSea(loc) {
     gl.uniform1f(loc.uTide, seaLevel); gl.uniform1f(loc.uBar, params.bar); gl.uniform1f(loc.uEdge, xEdge);
     gl.uniform1f(loc.uMarine, params.marine);
+    gl.uniform3fv(loc.uSunTrue, light.sun); gl.uniform3fv(loc.uMoonDir, light.moon);
+    gl.uniform4fv(loc.uKey, light.keyCol); gl.uniform4fv(loc.uSky, light.sky); gl.uniform4fv(loc.uLamp, light.lamp);
     gl.uniform1f(loc.uHaze, 0.00020 + 0.0045 * params.marine * params.marine);
     gl.uniform1i(loc.uLandNear, 2); gl.uniform1i(loc.uLandFar, 3); gl.uniform1i(loc.uCoast, 4);
   }
@@ -3339,7 +3535,9 @@
     const vp = mat4Mul(proj, view);
     const invVP = mat4Invert(vp);
 
-    const sunDir = sunDirection(params.sunElev);
+    if (liveOn && nowMs - lastLiveLight > 20000) { lastLiveLight = nowMs; liveLight(); }
+    light = lighting();
+    const sunDir = light.key;
     uploadCoast();
 
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -3374,8 +3572,9 @@
     gl.bindVertexArray(campusMesh.vao); gl.drawArrays(gl.TRIANGLES, 0, campusMesh.count);
     lifeN = 0;
     if (!params.paused) updateSurfers(rawDt * params.timeScale);
-    if (lineupX !== null) drawSurfers();
-    drawPelicans(simTime);
+    // surfers go in and pelicans go to roost at dusk
+    if (lineupX !== null && params.sunElev > -5.0) drawSurfers();
+    if (params.sunElev > -3.0) drawPelicans(simTime);
     gl.bindVertexArray(lifeMesh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, lifeMesh.vbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, lifeData, 0, lifeN * PROP_STRIDE);
     gl.drawArrays(gl.TRIANGLES, 0, lifeN);
